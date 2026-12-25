@@ -102,9 +102,9 @@ function tone(f,dur,type,vol,when){ if(save.muted||!actx)return; try{ const o=ac
 const sfx={ jump(){tone(620,.12,"sine",.05);tone(880,.1,"sine",.03,.02);}, jump2(){tone(840,.12,"sine",.05);tone(1120,.1,"sine",.03,.02);}, point(){tone(990,.08,"triangle",.04);}, star(){tone(880,.07,"triangle",.05);tone(1320,.08,"triangle",.05,.06);tone(1760,.09,"triangle",.04,.12);}, crash(){tone(180,.3,"sawtooth",.08);tone(120,.3,"square",.05,.02);} };
 
 const cv=document.getElementById("game"), ctx=cv.getContext("2d");
-const W=1280,H=720,GROUND=584;
+const W=1280,H=720,GROUND=588;
 const GRAV=0.86, JUMP_V=-16.4;
-const IMG={}; const SRC={bg:"./assets/bg_clean.png",fox:"./assets/fox.png",star:"./assets/star.png"};
+const IMG={}; const SRC={bg:"./assets/bg_clean.png",fox:"./assets/fox.png",star:"./assets/star.png",bird:"./assets/bird.png",spike1:"./assets/spike_single.png",spike3:"./assets/spike_triple.png"};
 const STATE={INTRO:"intro",START:"start",PLAY:"play",PAUSE:"pause",OVER:"over"};
 let state=STATE.INTRO, speedKey=save.speedKey;
 const dog={ x:235, y:GROUND, vy:0, r:34, jumps:0, onGround:true, blinkT:0, run:0, squash:0 };
@@ -143,7 +143,7 @@ function update(step,dtMs){
   if(dog.squash>0) dog.squash=Math.max(0,dog.squash-step*0.08);
   dog.vy+=GRAV*step; dog.y+=dog.vy*step;
   if(dog.y>=GROUND){ if(!dog.onGround){ dog.squash=0.2; if(!reduced()) for(let i=0;i<6;i++) particles.push({x:dog.x-6,y:GROUND,vx:(Math.random()-.5)*2.4,vy:-Math.random()*1.5,life:14,r:3,col:"#eaf7ff"}); } dog.y=GROUND; dog.vy=0; dog.jumps=0; dog.onGround=true; }
-  scrollSpeed=baseSpeed+Math.min(5,distance/800); distance+=scrollSpeed*step; bgScroll+=scrollSpeed*step*0.6;
+  scrollSpeed=baseSpeed+Math.min(5,distance/800); distance+=scrollSpeed*step; bgScroll+=scrollSpeed*step;
   const ns=Math.floor(distance/12); if(ns!==score) score=ns;
   spawnTimer+=step; if(spawnTimer>=nextSpawn){ spawnTimer=0; nextSpawn=48+Math.random()*34-Math.min(26,score*0.035); if(nextSpawn<30)nextSpawn=30; spawnObstacle(); }
   coinTimer+=step; if(coinTimer>=nextCoin){ coinTimer=0; nextCoin=70+Math.random()*80; spawnCoin(); }
@@ -162,9 +162,16 @@ function hit(o){ const m=10, rx=o.x+m, ry=o.y-o.h+m, rw=o.w-2*m, rh=o.h-2*m; con
 /* ============ 렌더 ============ */
 function render(){
   ctx.save(); if(shake>0&&!reduced()) ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
-  // 배경(받은 그림) 무한 스크롤
-  let off=bgScroll%W; if(off<0)off+=W;
-  if(IMG.bg){ ctx.drawImage(IMG.bg,-off,0,W,H); ctx.drawImage(IMG.bg,W-off,0,W,H); } else { ctx.fillStyle="#9fd0f5"; ctx.fillRect(0,0,W,H); }
+  // 배경: 먼 풍경은 천천히(시차), 바닥 띠는 빠르게 → 자연스럽게 이어지는 느낌
+  if(IMG.bg&&IMG.bg.width){
+    let fo=(bgScroll*0.4)%W; if(fo<0)fo+=W;
+    ctx.drawImage(IMG.bg,-fo,0,W,H); ctx.drawImage(IMG.bg,W-fo,0,W,H);
+    const gsY=Math.round(IMG.bg.height*0.818), gsH=IMG.bg.height-gsY; // 풀+흙 띠(원본 비율)
+    const gdY=596, gdH=H-gdY;
+    let no=bgScroll%W; if(no<0)no+=W;
+    ctx.drawImage(IMG.bg,0,gsY,IMG.bg.width,gsH,-no,gdY,W,gdH);
+    ctx.drawImage(IMG.bg,0,gsY,IMG.bg.width,gsH,W-no,gdY,W,gdH);
+  } else { ctx.fillStyle="#9fd0f5"; ctx.fillRect(0,0,W,H); }
   for(const c of coins) drawCoin(c);
   for(const o of obstacles) drawObstacle(o);
   for(const p of particles){ ctx.globalAlpha=Math.max(0,p.life/24); ctx.fillStyle=p.col; ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,7); ctx.fill(); ctx.globalAlpha=1; }
@@ -195,20 +202,17 @@ function drawCoin(c){ const bob=reduced()?0:Math.sin(c.t)*5, x=c.x, y=c.y+bob;
   else { ctx.fillStyle="#ffcf5c"; ctx.beginPath(); ctx.arc(x,y,c.r,0,7); ctx.fill(); }
 }
 function drawObstacle(o){
-  if(o.kind==="bird"){ const cx=o.x+o.w/2, cy=o.y-o.h/2, br=o.h/2;
-    if(!reduced()){ ctx.fillStyle="rgba(150,120,230,.22)"; ctx.beginPath(); ctx.arc(cx,cy,br+10,0,7); ctx.fill(); }
-    const flap=reduced()?3:Math.sin(sunT*0.02+o.ph)*10;
-    ctx.fillStyle="#9b7ff0"; ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(cx-br-22,cy-16-flap); ctx.lineTo(cx-br+2,cy+8); ctx.closePath(); ctx.fill(); ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(cx+br+22,cy-16-flap); ctx.lineTo(cx+br-2,cy+8); ctx.closePath(); ctx.fill();
-    const bg=ctx.createRadialGradient(cx-6,cy-8,4,cx,cy,br+4); bg.addColorStop(0,"#c3abff"); bg.addColorStop(1,"#7b5fd6"); ctx.fillStyle=bg; ctx.strokeStyle="#5a46b8"; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(cx,cy,br,0,7); ctx.fill(); ctx.stroke();
-    ctx.fillStyle="#fff"; ctx.beginPath(); ctx.arc(cx-br*0.35,cy-br*0.2,br*0.42,0,7); ctx.fill(); ctx.fillStyle="#2a2250"; ctx.beginPath(); ctx.arc(cx-br*0.3,cy-br*0.2,br*0.2,0,7); ctx.fill();
-    ctx.fillStyle="#ffb84d"; ctx.beginPath(); ctx.moveTo(cx-br+2,cy); ctx.lineTo(cx-br-14,cy-3); ctx.lineTo(cx-br+2,cy+9); ctx.closePath(); ctx.fill();
-  } else { const base=o.y, top=o.y-o.h, n=o.kind==="spike2"?3:1, seg=o.w/n;
-    for(let i=0;i<n;i++){ const mx=o.x+i*seg+seg/2;
-      ctx.fillStyle="rgba(30,40,60,.18)"; ctx.beginPath(); ctx.ellipse(mx,base+6,seg*0.42,7,0,0,7); ctx.fill();
-      const g=ctx.createLinearGradient(0,top,0,base); g.addColorStop(0,"#ff8a7a"); g.addColorStop(.5,"#f0504e"); g.addColorStop(1,"#c22f3e"); ctx.fillStyle=g;
-      ctx.beginPath(); ctx.moveTo(o.x+i*seg+3,base); ctx.lineTo(mx,top); ctx.lineTo(o.x+(i+1)*seg-3,base); ctx.closePath(); ctx.fill();
-      ctx.strokeStyle="#9e2433"; ctx.lineWidth=2.5; ctx.stroke();
-      ctx.fillStyle="rgba(255,255,255,.7)"; ctx.beginPath(); ctx.moveTo(mx,top+6); ctx.lineTo(mx+5,top+26); ctx.lineTo(mx-2,top+26); ctx.closePath(); ctx.fill(); } }
+  if(o.kind==="bird"){ const cx=o.x+o.w/2, cy=o.y-o.h/2;
+    const bob=reduced()?0:Math.sin(sunT*0.006+o.ph)*7;
+    if(IMG.bird&&IMG.bird.width){ const h=o.h*1.7, w=h*IMG.bird.width/IMG.bird.height; ctx.drawImage(IMG.bird,cx-w/2,cy-h/2+bob,w,h); }
+    else { ctx.fillStyle="#9b7ff0"; ctx.beginPath(); ctx.arc(cx,cy,o.h/2,0,7); ctx.fill(); }
+  } else {
+    const img = (o.kind==="spike2")?IMG.spike3:IMG.spike1;
+    if(img&&img.width){ const h=o.h*1.32, w=(o.kind==="spike2")?o.w*1.18:h*img.width/img.height;
+      ctx.fillStyle="rgba(30,40,60,.16)"; ctx.beginPath(); ctx.ellipse(o.x+o.w/2,o.y+5,w*0.42,7,0,0,7); ctx.fill();
+      ctx.drawImage(img,o.x+o.w/2-w/2,o.y-h,w,h); }
+    else { ctx.fillStyle="#e24"; ctx.beginPath(); ctx.moveTo(o.x,o.y); ctx.lineTo(o.x+o.w/2,o.y-o.h); ctx.lineTo(o.x+o.w,o.y); ctx.fill(); }
+  }
 }
 
 /* ============ UI ============ */
