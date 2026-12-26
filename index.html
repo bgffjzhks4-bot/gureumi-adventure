@@ -102,7 +102,7 @@ function tone(f,dur,type,vol,when){ if(save.muted||!actx)return; try{ const o=ac
 const sfx={ jump(){tone(620,.12,"sine",.05);tone(880,.1,"sine",.03,.02);}, jump2(){tone(840,.12,"sine",.05);tone(1120,.1,"sine",.03,.02);}, point(){tone(990,.08,"triangle",.04);}, star(){tone(880,.07,"triangle",.05);tone(1320,.08,"triangle",.05,.06);tone(1760,.09,"triangle",.04,.12);}, crash(){tone(180,.3,"sawtooth",.08);tone(120,.3,"square",.05,.02);} };
 
 const cv=document.getElementById("game"), ctx=cv.getContext("2d");
-const W=1280,H=720,GROUND=588;
+const W=1280,H=720,GROUND=534;
 const GRAV=0.86, JUMP_V=-16.4;
 const IMG={}; const SRC={bg:"./assets/bg_clean.png",fox:"./assets/fox.png",star:"./assets/star.png",bird:"./assets/bird.png",spike1:"./assets/spike_single.png",spike3:"./assets/spike_triple.png"};
 const STATE={INTRO:"intro",START:"start",PLAY:"play",PAUSE:"pause",OVER:"over"};
@@ -160,17 +160,27 @@ function update(step,dtMs){
 function hit(o){ const m=10, rx=o.x+m, ry=o.y-o.h+m, rw=o.w-2*m, rh=o.h-2*m; const cx=Math.max(rx,Math.min(dog.x,rx+rw)), cy=Math.max(ry,Math.min(dog.y-40,ry+rh)); const dx=dog.x-cx, dy=(dog.y-40)-cy; return (dx*dx+dy*dy)<(dog.r-12)*(dog.r-12); }
 
 /* ============ 렌더 ============ */
+// 거울 타일링: 같은 이미지를 좌우로 무한 반복(짝수칸 원본, 홀수칸 좌우반전)해서 경계선·빈칸 없이 이어붙임
+function tileLayer(img, sy, sh, dy, dh, speed){
+  if(!img||!img.width) return;
+  const sc=bgScroll*speed;
+  let i0=Math.floor(sc/W)-1;
+  for(let i=i0; i*W - sc < W; i++){
+    const x=i*W - sc;
+    const flip=(((i%2)+2)%2)===1;
+    ctx.save();
+    if(flip){ ctx.translate(x+W,dy); ctx.scale(-1,1); } else ctx.translate(x,dy);
+    ctx.drawImage(img,0,sy,img.width,sh,0,0,W,dh);
+    ctx.restore();
+  }
+}
 function render(){
   ctx.save(); if(shake>0&&!reduced()) ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
-  // 배경: 먼 풍경은 천천히(시차), 바닥 띠는 빠르게 → 자연스럽게 이어지는 느낌
+  // 배경: 먼 풍경은 천천히(시차), 바닥 띠는 빠르게 → 거울 타일링으로 경계선·빈칸 없이 무한 연속
   if(IMG.bg&&IMG.bg.width){
-    let fo=(bgScroll*0.4)%W; if(fo<0)fo+=W;
-    ctx.drawImage(IMG.bg,-fo,0,W,H); ctx.drawImage(IMG.bg,W-fo,0,W,H);
-    const gsY=Math.round(IMG.bg.height*0.818), gsH=IMG.bg.height-gsY; // 풀+흙 띠(원본 비율)
-    const gdY=596, gdH=H-gdY;
-    let no=bgScroll%W; if(no<0)no+=W;
-    ctx.drawImage(IMG.bg,0,gsY,IMG.bg.width,gsH,-no,gdY,W,gdH);
-    ctx.drawImage(IMG.bg,0,gsY,IMG.bg.width,gsH,W-no,gdY,W,gdH);
+    tileLayer(IMG.bg, 0, IMG.bg.height, 0, H, 0.28);          // 전체 풍경(멀리) — 느리게
+    const gsY=Math.round(IMG.bg.height*0.742), gsH=IMG.bg.height-gsY; // 풀+흙 띠(원본 비율)
+    tileLayer(IMG.bg, gsY, gsH, GROUND, H-GROUND, 1.0);       // 바닥(가까이) — 빠르게
   } else { ctx.fillStyle="#9fd0f5"; ctx.fillRect(0,0,W,H); }
   for(const c of coins) drawCoin(c);
   for(const o of obstacles) drawObstacle(o);
