@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plan-Do-See 다이어리 (로그인)</title>
+<style>
+  :root{--bg:#0f1624;--card:#17202e;--card2:#1d2838;--line:#2a3647;--txt:#eef3fb;--dim:#9fb0c7;--accent:#ffb64a;--accent2:#4ea1ff;--ok:#39d98a;--bad:#ff6b6b}
+  *{box-sizing:border-box}
+  body{margin:0;background:linear-gradient(180deg,#0f1624,#0b111c);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;line-height:1.5;padding:16px 14px 70px}
+  .wrap{max-width:900px;margin:0 auto}
+  h1{font-size:22px;margin:0 0 2px}
+  .sub{color:var(--dim);font-size:13px;margin-bottom:12px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+  h2{font-size:16px;margin:0 0 10px}
+  label{display:block;font-size:11.5px;color:var(--dim);margin:6px 0 2px}
+  input,select{width:100%;background:#0c1119;border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:9px 10px;font-size:13.5px;font-family:inherit}
+  .row{display:flex;gap:10px;flex-wrap:wrap}
+  .row>div{flex:1;min-width:120px}
+  .btn{appearance:none;border:0;border-radius:9px;padding:9px 14px;font-size:13.5px;font-weight:700;cursor:pointer;background:var(--accent);color:#231600;margin-top:10px}
+  .btn.sec{background:var(--card2);color:var(--txt);border:1px solid var(--line)}
+  .btn.sm{padding:5px 9px;font-size:12px;margin-top:0}
+  .btn.danger{background:var(--bad);color:#fff}
+  .item{border:1px solid var(--line);border-radius:10px;padding:11px 12px;margin-top:9px;background:var(--card2)}
+  .item h3{margin:0 0 4px;font-size:14.5px}
+  .meta{font-size:12px;color:var(--dim);display:flex;gap:10px;flex-wrap:wrap}
+  .tag{display:inline-block;background:#223049;border:1px solid var(--line);border-radius:999px;padding:1px 8px;font-size:11px;margin-right:4px}
+  .pill{display:inline-block;border-radius:999px;padding:1px 8px;font-size:11px;font-weight:700}
+  .pill.doing{background:rgba(78,161,255,.15);color:var(--accent2)}
+  .pill.done{background:rgba(57,217,138,.15);color:var(--ok)}
+  .pill.delay{background:rgba(255,107,107,.15);color:var(--bad)}
+  .acts{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}
+  .agg{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:9px}
+  .aggbox{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:10px;cursor:pointer;text-align:center}
+  .aggbox:hover{border-color:var(--accent2)}
+  .aggbox .n{font-size:21px;font-weight:800}
+  .aggbox .l{font-size:11px;color:var(--dim)}
+  .hl{outline:2px solid var(--accent);outline-offset:2px}
+  .muted{color:var(--dim);font-size:12px}
+  .userbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+  .err{color:var(--bad);font-size:12.5px;margin-top:8px}
+  .ok{color:var(--ok);font-size:12.5px;margin-top:8px}
+  details summary{cursor:pointer;font-size:12.5px;color:var(--accent2);margin-top:6px}
+  #diary{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>📔 Plan-Do-See 다이어리 <span style="font-size:13px;color:var(--dim)">· 로그인판</span></h1>
+  <div class="sub">내 기록은 로그인한 뒤에만 보입니다. 비밀번호는 서버에서 해시로 저장되고, 다른 계정의 자료에는 접근할 수 없습니다.</div>
+
+  <!-- 로그인/회원가입 -->
+  <div class="card" id="authCard">
+    <h2>🔐 로그인</h2>
+    <div class="row">
+      <div><label>이메일</label><input id="email" type="email" autocomplete="username" placeholder="you@example.com"></div>
+      <div><label>비밀번호</label><input id="pw" type="password" autocomplete="current-password" placeholder="6자 이상"></div>
+    </div>
+    <div class="row">
+      <button class="btn" id="loginBtn">로그인</button>
+      <button class="btn sec" id="signupBtn">회원가입</button>
+    </div>
+    <div id="authMsg"></div>
+  </div>
+
+  <!-- 다이어리 (로그인 후) -->
+  <div id="diary">
+    <div class="card">
+      <div class="userbar">
+        <div class="muted">로그인됨: <b id="whoami"></b></div>
+        <div class="acts">
+          <button class="btn sec sm" id="logoutBtn">로그아웃</button>
+          <button class="btn danger sm" id="deleteAcctBtn">계정 삭제</button>
+        </div>
+      </div>
+      <div id="dataMsg" class="muted" style="margin-top:6px"></div>
+    </div>
+
+    <!-- 계획 -->
+    <div class="card">
+      <h2>① 계획 (Plan)</h2>
+      <div class="row">
+        <div><label>제목</label><input id="p_title" placeholder="예: 리눅스마스터 2급 준비"></div>
+        <div><label>우선순위</label><select id="p_pri"><option value="high">높음</option><option value="mid" selected>보통</option><option value="low">낮음</option></select></div>
+      </div>
+      <div class="row">
+        <div><label>시작일</label><input id="p_start" type="date"></div>
+        <div><label>종료일</label><input id="p_end" type="date"></div>
+        <div><label>예상(분)</label><input id="p_est" type="number" min="0" placeholder="600"></div>
+      </div>
+      <div><label>성공 기준</label><input id="p_succ" placeholder="예: 기출 3회분 80점 이상"></div>
+      <button class="btn" id="p_add">계획 추가</button>
+      <div id="planList"></div>
+    </div>
+
+    <!-- 할 일 -->
+    <div class="card">
+      <h2>② 할 일 (Do)</h2>
+      <div class="row">
+        <div><label>할 일</label><input id="t_title" placeholder="예: 1과목 강의 듣기"></div>
+        <div><label>소속 계획</label><select id="t_plan"></select></div>
+      </div>
+      <div class="row">
+        <div><label>마감일</label><input id="t_due" type="date"></div>
+        <div><label>우선순위</label><select id="t_pri"><option value="high">높음</option><option value="mid" selected>보통</option><option value="low">낮음</option></select></div>
+        <div><label>예상(분)</label><input id="t_est" type="number" min="0" placeholder="60"></div>
+      </div>
+      <div><label>태그(쉼표로 구분)</label><input id="t_tags" placeholder="예: 공부, 영상"></div>
+      <button class="btn" id="t_add">할 일 추가</button>
+      <div class="row" style="margin-top:14px">
+        <div><label>검색</label><input id="f_q" placeholder="제목·태그"></div>
+        <div><label>상태</label><select id="f_status"><option value="">전체</option><option value="doing">진행 중</option><option value="done">완료</option></select></div>
+        <div><label>우선순위</label><select id="f_pri"><option value="">전체</option><option value="high">높음</option><option value="mid">보통</option><option value="low">낮음</option></select></div>
+        <div><label>정렬</label><select id="f_sort"><option value="created">등록순</option><option value="due">마감일 빠른순</option><option value="priority">우선순위 높은순</option><option value="title">제목순</option></select></div>
+      </div>
+      <div class="muted" id="sortLabel" style="margin-top:6px"></div>
+      <div id="todoList"></div>
+    </div>
+
+    <!-- 회고 -->
+    <div class="card">
+      <h2>③ 회고 (See)</h2>
+      <div class="muted" style="margin-bottom:8px">계획을 고르면 집계가 나옵니다. 집계 숫자를 누르면 근거 할 일로 이동해요.</div>
+      <select id="r_plan"></select>
+      <div id="retro"></div>
+    </div>
+
+    <!-- 5일 관찰 -->
+    <div class="card">
+      <h2>④ 5일 관찰 기록</h2>
+      <div class="muted" style="margin-bottom:6px">매일 한 번, 오늘의 지표(예: 완료한 할 일 수)를 기록하세요. 2일차 뒤·3일차 전에 ‘규칙 변경’을 한 번 남깁니다.</div>
+      <div class="row">
+        <div><label>종류</label><select id="o_kind">
+          <option value="start">5일 관찰 시작</option>
+          <option value="day">일차 기록</option>
+          <option value="rule_change">규칙 변경</option>
+        </select></div>
+        <div><label>라벨</label><input id="o_label" placeholder="예: 1일차 / 규칙변경"></div>
+        <div><label>지표값(완료 수 등)</label><input id="o_metric" type="number" min="0" placeholder="예: 2"></div>
+      </div>
+      <div><label>메모(이유 등)</label><input id="o_note" placeholder="예: 예상시간 1.3배로 변경 — 기출에서 초과해서"></div>
+      <button class="btn" id="o_add">관찰 기록 추가</button>
+      <div id="obsList"></div>
+    </div>
+
+    <!-- 내보내기 -->
+    <div class="card">
+      <h2>⑤ 내보내기</h2>
+      <button class="btn sec" id="exportBtn">내 데이터 전체 내보내기(JSON)</button>
+      <div class="muted" style="margin-top:8px">계정을 삭제하면 내 자료도 함께 삭제됩니다. 스크립트 문자열을 넣어도 코드로 실행되지 않고 글자 그대로 보입니다.</div>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+
+const SUPA_URL = "https://ppvffsuchpfoxmdfzbth.supabase.co";
+const SUPA_KEY = "sb_publishable_hxdNyTlcSQuLyk_xjdMiDQ_83yzeKbb";  // publishable(공개) 키 — RLS로 데이터 보호
+const sb = createClient(SUPA_URL, SUPA_KEY);
+
+const $ = id => document.getElementById(id);
+const PRI_RANK = {high:0, mid:1, low:2};
+const PRI_KO = {high:"높음", mid:"보통", low:"낮음"};
+let STATE = {plans:[], todos:[], runs:[], obs:[]};
+let USER = null;
+
+function todayKST(){ return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()); }
+function el(tag,cls,text){ const e=document.createElement(tag); if(cls)e.className=cls; if(text!=null)e.textContent=text; return e; }
+
+/* ---------- 순수 로직 (회고/정렬) ---------- */
+function nonDeletedTodos(planId){ return STATE.todos.filter(t=>t.plan_id===planId && !t.deleted); }
+function runsOf(todoId){ return STATE.runs.filter(r=>r.todo_id===todoId); }
+function retro(planId, today){
+  const t=today||todayKST(); const todos=nonDeletedTodos(planId);
+  const planCount=todos.length;
+  const doneCount=todos.filter(x=>x.status==="done").length;
+  const delayedCount=todos.filter(x=>x.status!=="done" && x.due && x.due<t).length;
+  const blockedCount=todos.filter(x=>runsOf(x.id).some(r=>r.block_reason && String(r.block_reason).trim()!=="")).length;
+  const estimateSum=todos.reduce((s,x)=>s+(Number(x.estimate_min)||0),0);
+  const actualSum=todos.reduce((s,x)=>s+runsOf(x.id).reduce((a,r)=>a+(Number(r.actual_min)||0),0),0);
+  return {planCount,doneCount,delayedCount,blockedCount,estimateSum,actualSum,diff:actualSum-estimateSum};
+}
+function filterSortTodos(list, o){
+  o=o||{}; let r=list.slice();
+  if(o.q){ const q=o.q.toLowerCase(); r=r.filter(t=>t.title.toLowerCase().includes(q)||(t.tags||[]).some(g=>g.toLowerCase().includes(q))); }
+  if(o.status) r=r.filter(t=>t.status===o.status);
+  if(o.priority) r=r.filter(t=>t.priority===o.priority);
+  const key=o.sortKey||"created";
+  r.sort((a,b)=>{ let d=0;
+    if(key==="due") d=String(a.due||"9999-12-31").localeCompare(String(b.due||"9999-12-31"));
+    else if(key==="priority") d=(PRI_RANK[a.priority]??9)-(PRI_RANK[b.priority]??9);
+    else if(key==="title") d=a.title.localeCompare(b.title);
+    else d=String(a.created_at).localeCompare(String(b.created_at));
+    return d!==0?d:String(a.id).localeCompare(String(b.id));
+  });
+  return r;
+}
+
+/* ---------- 데이터 로드 ---------- */
+async function loadAll(){
+  const [p,t,r,o] = await Promise.all([
+    sb.from("pds_plans").select("*").order("created_at"),
+    sb.from("pds_todos").select("*").order("created_at"),
+    sb.from("pds_runs").select("*").order("created_at"),
+    sb.from("pds_obs").select("*").order("created_at"),
+  ]);
+  STATE = {plans:p.data||[], todos:t.data||[], runs:r.data||[], obs:o.data||[]};
+  $("dataMsg").textContent = `불러옴 — 계획 ${STATE.plans.length} · 할일 ${STATE.todos.filter(x=>!x.deleted).length} · 실행 ${STATE.runs.length} · 관찰 ${STATE.obs.length}`;
+  renderAll();
+}
+
+/* ---------- 변경(서버 반영) ---------- */
+async function ins(table, row){ const {data,error}=await sb.from(table).insert(row).select().single(); if(error){ $("dataMsg").textContent="오류: "+error.message; throw error;} return data; }
+async function upd(table, id, patch){ const {data,error}=await sb.from(table).update(patch).eq("id",id).select().single(); if(error){ $("dataMsg").textContent="오류: "+error.message; throw error;} return data; }
+async function del(table, id){ const {error}=await sb.from(table).delete().eq("id",id); if(error){ $("dataMsg").textContent="오류: "+error.message; throw error;} }
+
+/* ---------- 렌더 (textContent → XSS 방지) ---------- */
+function planTitle(id){ const p=STATE.plans.find(x=>x.id===id); return p?p.title:"(없음)"; }
+function refreshPlanSelects(){
+  [$("t_plan"),$("r_plan")].forEach(sel=>{ const prev=sel.value; sel.innerHTML="";
+    STATE.plans.forEach(p=>{ const o=el("option",null,p.title); o.value=p.id; sel.appendChild(o); });
+    if(prev) sel.value=prev; });
+}
+function renderPlans(){
+  const box=$("planList"); box.innerHTML="";
+  if(!STATE.plans.length){ box.appendChild(el("div","muted","아직 계획이 없어요.")); return; }
+  STATE.plans.forEach(p=>{
+    const d=el("div","item"); d.appendChild(el("h3",null,p.title));
+    const m=el("div","meta");
+    m.appendChild(el("span",null,`기간 ${p.period_start||"-"}~${p.period_end||"-"}`));
+    m.appendChild(el("span",null,`우선순위 ${PRI_KO[p.priority]||p.priority}`));
+    m.appendChild(el("span",null,`예상 ${p.estimate_min}분`));
+    d.appendChild(m);
+    if(p.success_criteria) d.appendChild(el("div","meta",`성공기준: ${p.success_criteria}`));
+    if(p.next_improvement) d.appendChild(el("div","meta",`↪ 다음 계획 반영: ${p.next_improvement}`));
+    const acts=el("div","acts");
+    const eb=el("button","btn sec sm","수정"); eb.onclick=()=>editPlanUI(p); acts.appendChild(eb);
+    d.appendChild(acts);
+    const hist=Array.isArray(p.history)?p.history:[];
+    if(hist.length){ const det=document.createElement("details"); det.appendChild(el("summary",null,`수정 이력 ${hist.length}건`));
+      hist.forEach(h=>det.appendChild(el("div","meta",`${(h.changed_at||"").slice(0,16)} · ${h.title} / 예상 ${h.estimate_min}분`))); d.appendChild(det); }
+    box.appendChild(d);
+  });
+}
+function currentFilter(){ return {q:$("f_q").value.trim(), status:$("f_status").value, priority:$("f_pri").value, sortKey:$("f_sort").value}; }
+function renderTodos(){
+  const box=$("todoList"); box.innerHTML="";
+  const sortTxt={created:"등록순",due:"마감일 빠른순",priority:"우선순위 높은순",title:"제목순"}[$("f_sort").value];
+  $("sortLabel").textContent=`정렬 기준: ${sortTxt} (동점이면 ID순)`;
+  const list=filterSortTodos(STATE.todos.filter(t=>!t.deleted), currentFilter());
+  if(!list.length){ box.appendChild(el("div","muted","표시할 할 일이 없어요.")); return; }
+  const today=todayKST();
+  list.forEach(t=>{
+    const d=el("div","item"); d.id="todo-"+t.id;
+    const head=el("div"); head.style.display="flex"; head.style.justifyContent="space-between"; head.style.gap="8px";
+    head.appendChild(el("h3",null,t.title));
+    const isDelay=t.status!=="done"&&t.due&&t.due<today;
+    head.appendChild(el("span","pill "+(t.status==="done"?"done":isDelay?"delay":"doing"), t.status==="done"?"완료":isDelay?"지연":"진행 중"));
+    d.appendChild(head);
+    const m=el("div","meta");
+    m.appendChild(el("span",null,`계획: ${planTitle(t.plan_id)}`));
+    m.appendChild(el("span",null,`마감 ${t.due||"-"}`));
+    m.appendChild(el("span",null,`우선순위 ${PRI_KO[t.priority]}`));
+    m.appendChild(el("span",null,`예상 ${t.estimate_min}분`));
+    d.appendChild(m);
+    if((t.tags||[]).length){ const tg=el("div"); t.tags.forEach(g=>tg.appendChild(el("span","tag",g))); d.appendChild(tg); }
+    const rs=runsOf(t.id);
+    if(rs.length) d.appendChild(el("div","meta",`실행기록 ${rs.length}건 · 실제 ${rs.reduce((a,r)=>a+(Number(r.actual_min)||0),0)}분`));
+    const acts=el("div","acts");
+    const done=el("button","btn sec sm", t.status==="done"?"완료 취소":"완료"); done.onclick=()=>toggleDone(t); acts.appendChild(done);
+    const run=el("button","btn sec sm","실행기록 추가"); run.onclick=()=>addRunUI(t); acts.appendChild(run);
+    const edit=el("button","btn sec sm","수정"); edit.onclick=()=>editTodoUI(t); acts.appendChild(edit);
+    const delb=el("button","btn sec sm","삭제"); delb.onclick=()=>removeTodo(t); acts.appendChild(delb);
+    d.appendChild(acts);
+    box.appendChild(d);
+  });
+}
+function renderObs(){
+  const box=$("obsList"); box.innerHTML="";
+  if(!STATE.obs.length){ box.appendChild(el("div","muted","관찰 기록이 없어요.")); return; }
+  STATE.obs.forEach(o=>{
+    const d=el("div","item");
+    d.appendChild(el("div","meta",`[${(o.created_at||"").slice(0,10)}] ${o.kind==="start"?"관찰 시작":o.kind==="rule_change"?"규칙 변경":"일차"} · ${o.label||""} · 지표 ${o.metric_value??"-"}`));
+    if(o.note) d.appendChild(el("div","meta",o.note));
+    box.appendChild(d);
+  });
+}
+function renderRetro(){
+  const box=$("retro"); box.innerHTML="";
+  const planId=$("r_plan").value;
+  if(!planId){ box.appendChild(el("div","muted","계획을 선택하세요.")); return; }
+  const r=retro(planId, todayKST());
+  const grid=el("div","agg");
+  [["계획 수",r.planCount,"all"],["완료",r.doneCount,"done"],["지연",r.delayedCount,"delay"],["막힘",r.blockedCount,"blocked"],["예상(분)",r.estimateSum,"est"],["실제(분)",r.actualSum,"act"],["차이(분)",(r.diff>0?"+":"")+r.diff,"diff"]].forEach(([l,v,k])=>{
+    const b=el("div","aggbox"); b.appendChild(el("div","n",String(v))); b.appendChild(el("div","l",l)); b.onclick=()=>showSource(planId,k); grid.appendChild(b);
+  });
+  box.appendChild(grid);
+  const p=STATE.plans.find(x=>x.id===planId);
+  const wrap=el("div"); wrap.style.marginTop="12px";
+  wrap.appendChild(el("label",null,"회고 개선점 1줄 → 다음 계획 반영"));
+  const inp=el("input"); inp.value=p&&p.next_improvement?p.next_improvement:""; wrap.appendChild(inp);
+  const btn=el("button","btn sm","개선점 저장"); btn.onclick=async()=>{ const np=await upd("pds_plans",planId,{next_improvement:inp.value.trim()}); Object.assign(p,np); renderAll(); }; wrap.appendChild(btn);
+  box.appendChild(wrap);
+}
+function showSource(planId,kind){
+  const today=todayKST(); let todos=nonDeletedTodos(planId);
+  if(kind==="done") todos=todos.filter(t=>t.status==="done");
+  else if(kind==="delay") todos=todos.filter(t=>t.status!=="done"&&t.due&&t.due<today);
+  else if(kind==="blocked") todos=todos.filter(t=>runsOf(t.id).some(r=>r.block_reason));
+  $("f_status").value = kind==="done"?"done":(kind==="delay"?"doing":""); renderTodos();
+  const first=todos[0]; if(first){ const n=$("todo-"+first.id); if(n){ n.scrollIntoView({behavior:"smooth",block:"center"}); n.classList.add("hl"); setTimeout(()=>n.classList.remove("hl"),1800);} }
+}
+function renderAll(){ refreshPlanSelects(); renderPlans(); renderTodos(); renderObs(); renderRetro(); }
+
+/* ---------- 변경 UI ---------- */
+async function editPlanUI(p){
+  const title=prompt("계획 제목",p.title); if(title===null)return;
+  const est=prompt("예상 시간(분)",p.estimate_min)??p.estimate_min;
+  const hist=Array.isArray(p.history)?p.history.slice():[];
+  hist.push({changed_at:new Date().toISOString(), title:p.title, period_start:p.period_start, period_end:p.period_end, priority:p.priority, success_criteria:p.success_criteria, estimate_min:p.estimate_min});
+  const np=await upd("pds_plans",p.id,{title:title.trim()||p.title, estimate_min:Number(est)||0, history:hist});
+  Object.assign(p,np); renderAll();
+}
+async function editTodoUI(t){
+  const title=prompt("할 일 제목",t.title); if(title===null)return;
+  const due=prompt("마감일(YYYY-MM-DD, 비우면 없음)",t.due||"");
+  const est=prompt("예상 시간(분)",t.estimate_min)??t.estimate_min;
+  const np=await upd("pds_todos",t.id,{title:title.trim()||t.title, due:due||null, estimate_min:Number(est)||0, updated_at:new Date().toISOString()});
+  Object.assign(t,np); renderAll();
+}
+async function toggleDone(t){ const target=t.status==="done"?"doing":"done"; const np=await upd("pds_todos",t.id,{status:target, updated_at:new Date().toISOString()}); Object.assign(t,np); renderAll(); }
+async function removeTodo(t){ if(!confirm("삭제할까요?"))return; const np=await upd("pds_todos",t.id,{deleted:true, updated_at:new Date().toISOString()}); Object.assign(t,np); renderAll(); }
+async function addRunUI(t){
+  const actual=prompt("실제 소요 시간(분)","30"); if(actual===null)return;
+  const block=prompt("막힘 사유(없으면 비우기)","")||null;
+  const now=new Date();
+  try{
+    const run=await ins("pds_runs",{todo_id:t.id, start_at:new Date(now.getTime()-(Number(actual)||0)*60000).toISOString(), end_at:now.toISOString(), actual_min:Number(actual)||0, block_reason:block, idempotency_key:"run_"+Date.now()+"_"+Math.random().toString(36).slice(2,6)});
+    STATE.runs.push(run); renderAll();
+  }catch(e){}
+}
+
+/* ---------- 이벤트: 생성 ---------- */
+$("p_add").onclick=async()=>{ const title=$("p_title").value.trim(); if(!title)return alert("제목을 넣어주세요");
+  const row=await ins("pds_plans",{title, period_start:$("p_start").value||null, period_end:$("p_end").value||null, priority:$("p_pri").value, success_criteria:$("p_succ").value.trim()||null, estimate_min:Number($("p_est").value)||0, history:[]});
+  STATE.plans.push(row); ["p_title","p_succ","p_est"].forEach(i=>$(i).value=""); renderAll(); };
+$("t_add").onclick=async()=>{ const title=$("t_title").value.trim(); const plan=$("t_plan").value; if(!title)return alert("할 일을 넣어주세요"); if(!plan)return alert("먼저 계획을 추가하세요");
+  const tags=$("t_tags").value.split(",").map(s=>s.trim()).filter(Boolean);
+  const row=await ins("pds_todos",{plan_id:plan, title, due:$("t_due").value||null, priority:$("t_pri").value, tags, estimate_min:Number($("t_est").value)||0, status:"doing", deleted:false});
+  STATE.todos.push(row); ["t_title","t_tags","t_est"].forEach(i=>$(i).value=""); renderAll(); };
+$("o_add").onclick=async()=>{ const kind=$("o_kind").value;
+  const row=await ins("pds_obs",{kind, label:$("o_label").value.trim()||null, note:$("o_note").value.trim()||null, metric_value:$("o_metric").value!==""?Number($("o_metric").value):null});
+  STATE.obs.push(row); ["o_label","o_note","o_metric"].forEach(i=>$(i).value=""); renderAll(); };
+["f_q","f_status","f_pri","f_sort"].forEach(i=>$(i).addEventListener("input",renderTodos));
+$("r_plan").addEventListener("change",renderRetro);
+$("exportBtn").onclick=()=>{ const blob=new Blob([JSON.stringify(STATE,null,2)],{type:"application/json"}); const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="pds-t07-export.json"; a.click(); URL.revokeObjectURL(a.href); };
+
+/* ---------- 인증 ---------- */
+function showAuthMsg(txt, ok){ const m=$("authMsg"); m.className=ok?"ok":"err"; m.textContent=txt; }
+$("loginBtn").onclick=async()=>{
+  const {error}=await sb.auth.signInWithPassword({email:$("email").value.trim(), password:$("pw").value});
+  if(error){ showAuthMsg("이메일 또는 비밀번호가 올바르지 않습니다.", false); return; }   // 동일 문구(C99)
+};
+$("signupBtn").onclick=async()=>{
+  const {data,error}=await sb.auth.signUp({email:$("email").value.trim(), password:$("pw").value});
+  if(error){ showAuthMsg(error.message.includes("registered")?"이미 가입된 이메일입니다.":("가입 실패: "+error.message), false); return; }
+  if(data && data.user && data.session){ showAuthMsg("가입 완료! 로그인되었습니다.", true); }
+  else showAuthMsg("가입 처리됨. 로그인해 주세요.", true);
+};
+$("logoutBtn").onclick=async()=>{ await sb.auth.signOut(); };
+$("deleteAcctBtn").onclick=async()=>{
+  if(!confirm("계정과 내 모든 자료를 삭제할까요? 되돌릴 수 없어요."))return;
+  // 내 자료 먼저 삭제(계정 삭제는 서버 권한이 필요하므로 자료 삭제 + 로그아웃으로 처리)
+  for(const tb of ["pds_runs","pds_obs","pds_todos","pds_plans"]) await sb.from(tb).delete().neq("id","00000000-0000-0000-0000-000000000000");
+  alert("내 자료를 모두 삭제했습니다. (계정 자체 삭제는 관리자 기능이라, 자료 삭제로 처리했어요.)");
+  await sb.auth.signOut();
+};
+
+async function applySession(session){
+  USER = session ? session.user : null;
+  if(USER){
+    $("authCard").style.display="none";
+    $("diary").style.display="block";
+    $("whoami").textContent = USER.email;
+    await loadAll();
+  } else {
+    $("diary").style.display="none";
+    $("authCard").style.display="block";
+    STATE={plans:[],todos:[],runs:[],obs:[]};
+  }
+}
+sb.auth.onAuthStateChange((_e, session)=>{ applySession(session); });
+(async()=>{ const {data}=await sb.auth.getSession(); applySession(data.session); })();
+
+// 테스트 훅
+window.__t07 = { sb, get state(){return STATE;}, retro, filterSortTodos, loadAll, todayKST, get user(){return USER;} };
+</script>
+</body>
+</html>
