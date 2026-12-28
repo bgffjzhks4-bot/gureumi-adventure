@@ -175,18 +175,32 @@ function tileLayer(img, sy, sh, dy, dh, speed){
     ctx.restore();
   }
 }
+// 앞 지형: 오프스크린에 타일링 후 윗부분(나무 위 haze)만 투명 페더 → 배경과 섞여 띠·경계선 제거. 큰 나무(아래 불투명 영역)는 그대로.
+let _gbuf=null,_gbx=null;
+function drawGround(sTop, sBot, dTop, feather){
+  const img=IMG.bg; if(!img||!img.width) return;
+  const dh=H-dTop;
+  if(!_gbuf){ _gbuf=document.createElement("canvas"); _gbuf.width=W; _gbuf.height=dh; _gbx=_gbuf.getContext("2d"); }
+  _gbx.clearRect(0,0,W,dh);
+  const sy=Math.round(sTop*img.height), sh=Math.round((sBot-sTop)*img.height);
+  const tw=Math.max(1,Math.round(img.width*(dh/sh))), sc=bgScroll;
+  let i0=Math.floor(sc/tw)-1;
+  for(let i=i0;i*tw-sc<W;i++){ const x=i*tw-sc; const flip=(((i%2)+2)%2)===1; _gbx.save(); if(flip){_gbx.translate(x+tw,0);_gbx.scale(-1,1);}else _gbx.translate(x,0); _gbx.drawImage(img,0,sy,img.width,sh,0,0,tw,dh); _gbx.restore(); }
+  if(feather>0){ _gbx.globalCompositeOperation="destination-out"; const g=_gbx.createLinearGradient(0,0,0,feather); g.addColorStop(0,"rgba(0,0,0,1)"); g.addColorStop(1,"rgba(0,0,0,0)"); _gbx.fillStyle=g; _gbx.fillRect(0,0,W,feather); _gbx.globalCompositeOperation="source-over"; }
+  ctx.drawImage(_gbuf,0,dTop);
+}
 function render(){
   ctx.save(); if(shake>0&&!reduced()) ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
   // 배경: 먼 풍경은 천천히(시차), 바닥 띠는 빠르게 → 거울 타일링으로 경계선·빈칸 없이 무한 연속
   if(IMG.bg&&IMG.bg.width){
     const skyBot=Math.round(IMG.bg.height*0.60);  // 하늘·성·산까지만(파란 호수 위에서 자름)
-    const FG_STOP=0.705, FG_SBOT=0.985;           // 앞 지형 소스: 나무 꼭대기 ~ 흙 끝
-    const FG_DTOP=452;                             // 앞 지형 화면 윗선(여우 발밑에 풀 표면이 오도록 조정)
+    const FG_STOP=0.66, FG_SBOT=0.985;            // 앞 지형 소스: 큰 나무 꼭대기(0.66)까지 포함 ~ 흙 끝
+    const FG_DTOP=410, FG_FEATHER=50;             // 앞 지형 윗선 + 윗 haze 페더 높이(큰 나무는 불투명 유지)
     tileLayer(IMG.bg, 0, skyBot, 0, GROUND, 0.28);   // 먼 풍경(하늘·산) → 느리게
-    // 원근 안개: 보이는 배경만 옅게 덮어 뒤로 물러나게 → 앞 지형과 또렷이 구분
-    ctx.fillStyle="rgba(206,228,255,0.26)"; ctx.fillRect(0,0,W,FG_DTOP);
-    // 앞 지형(불투명, 나무 꼭대기까지 포함) → 빠르게
-    tileLayer(IMG.bg, Math.round(FG_STOP*IMG.bg.height), Math.round((FG_SBOT-FG_STOP)*IMG.bg.height), FG_DTOP, H-FG_DTOP, 1.0);
+    // 원근 안개: 보이는 배경(페더 구간까지)을 옅게 덮어 뒤로 물러나게 → 앞 지형과 또렷이 구분
+    ctx.fillStyle="rgba(206,228,255,0.26)"; ctx.fillRect(0,0,W,FG_DTOP+FG_FEATHER);
+    // 앞 지형: 큰 나무는 불투명, 나무 위 옅은 haze 부분만 페더로 배경에 녹임
+    drawGround(FG_STOP, FG_SBOT, FG_DTOP, FG_FEATHER);
   } else { ctx.fillStyle="#9fd0f5"; ctx.fillRect(0,0,W,H); }
   for(const c of coins) drawCoin(c);
   for(const o of obstacles) drawObstacle(o);
