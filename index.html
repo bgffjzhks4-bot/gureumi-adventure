@@ -102,7 +102,7 @@ function tone(f,dur,type,vol,when){ if(save.muted||!actx)return; try{ const o=ac
 const sfx={ jump(){tone(620,.12,"sine",.05);tone(880,.1,"sine",.03,.02);}, jump2(){tone(840,.12,"sine",.05);tone(1120,.1,"sine",.03,.02);}, point(){tone(990,.08,"triangle",.04);}, star(){tone(880,.07,"triangle",.05);tone(1320,.08,"triangle",.05,.06);tone(1760,.09,"triangle",.04,.12);}, crash(){tone(180,.3,"sawtooth",.08);tone(120,.3,"square",.05,.02);} };
 
 const cv=document.getElementById("game"), ctx=cv.getContext("2d");
-const W=1280,H=720,GROUND=534;
+const W=1280,H=720,GROUND=592;
 const GRAV=0.86, JUMP_V=-16.4;
 const IMG={}; const SRC={bg:"./assets/bg_clean.png",fox:"./assets/fox.png",star:"./assets/star.png",bird:"./assets/bird.png",spike1:"./assets/spike_single.png",spike3:"./assets/spike_triple.png"};
 const STATE={INTRO:"intro",START:"start",PLAY:"play",PAUSE:"pause",OVER:"over"};
@@ -180,15 +180,13 @@ function render(){
   // 배경: 먼 풍경은 천천히(시차), 바닥 띠는 빠르게 → 거울 타일링으로 경계선·빈칸 없이 무한 연속
   if(IMG.bg&&IMG.bg.width){
     const skyBot=Math.round(IMG.bg.height*0.60);  // 하늘·성·산까지만(파란 호수 위에서 자름)
-    const grTop=Math.round(IMG.bg.height*0.72);   // 풀 시작
-    const grBot=Math.round(IMG.bg.height*0.985);  // 흙 끝(맨 아래 파란 가장자리 제외)
-    const ov=12;
+    const FG_STOP=0.705, FG_SBOT=0.985;           // 앞 지형 소스: 나무 꼭대기 ~ 흙 끝
+    const FG_DTOP=452;                             // 앞 지형 화면 윗선(여우 발밑에 풀 표면이 오도록 조정)
     tileLayer(IMG.bg, 0, skyBot, 0, GROUND, 0.28);   // 먼 풍경(하늘·산) → 느리게
-    // 원근 안개: 먼 풍경을 옅게 덮어 뒤로 물러나게 → 앞 지형과 또렷이 구분
-    ctx.fillStyle="rgba(206,228,255,0.26)"; ctx.fillRect(0,0,W,GROUND);
-    // 접지 그림자: 앞 지형 윗선 바로 위에 옅은 그림자 → 앞 지형이 앞으로 떠 보이게(깊이감)
-    const sg=ctx.createLinearGradient(0,GROUND-30,0,GROUND); sg.addColorStop(0,"rgba(25,45,35,0)"); sg.addColorStop(1,"rgba(25,45,35,0.30)"); ctx.fillStyle=sg; ctx.fillRect(0,GROUND-30,W,30);
-    tileLayer(IMG.bg, grTop, grBot-grTop, GROUND-ov, H-GROUND+ov, 1.0); // 앞 지형(불투명) → 빠르게
+    // 원근 안개: 보이는 배경만 옅게 덮어 뒤로 물러나게 → 앞 지형과 또렷이 구분
+    ctx.fillStyle="rgba(206,228,255,0.26)"; ctx.fillRect(0,0,W,FG_DTOP);
+    // 앞 지형(불투명, 나무 꼭대기까지 포함) → 빠르게
+    tileLayer(IMG.bg, Math.round(FG_STOP*IMG.bg.height), Math.round((FG_SBOT-FG_STOP)*IMG.bg.height), FG_DTOP, H-FG_DTOP, 1.0);
   } else { ctx.fillStyle="#9fd0f5"; ctx.fillRect(0,0,W,H); }
   for(const c of coins) drawCoin(c);
   for(const o of obstacles) drawObstacle(o);
