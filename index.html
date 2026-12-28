@@ -163,14 +163,15 @@ function hit(o){ const m=10, rx=o.x+m, ry=o.y-o.h+m, rw=o.w-2*m, rh=o.h-2*m; con
 // 거울 타일링: 같은 이미지를 좌우로 무한 반복(짝수칸 원본, 홀수칸 좌우반전)해서 경계선·빈칸 없이 이어붙임
 function tileLayer(img, sy, sh, dy, dh, speed){
   if(!img||!img.width) return;
+  const tw=Math.max(1,Math.round(img.width*(dh/sh))); // 원본 비율 유지한 타일 폭(세로 왜곡 방지)
   const sc=bgScroll*speed;
-  let i0=Math.floor(sc/W)-1;
-  for(let i=i0; i*W - sc < W; i++){
-    const x=i*W - sc;
+  let i0=Math.floor(sc/tw)-1;
+  for(let i=i0; i*tw - sc < W; i++){
+    const x=i*tw - sc;
     const flip=(((i%2)+2)%2)===1;
     ctx.save();
-    if(flip){ ctx.translate(x+W,dy); ctx.scale(-1,1); } else ctx.translate(x,dy);
-    ctx.drawImage(img,0,sy,img.width,sh,0,0,W,dh);
+    if(flip){ ctx.translate(x+tw,dy); ctx.scale(-1,1); } else ctx.translate(x,dy);
+    ctx.drawImage(img,0,sy,img.width,sh,0,0,tw,dh);
     ctx.restore();
   }
 }
@@ -178,9 +179,10 @@ function render(){
   ctx.save(); if(shake>0&&!reduced()) ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
   // 배경: 먼 풍경은 천천히(시차), 바닥 띠는 빠르게 → 거울 타일링으로 경계선·빈칸 없이 무한 연속
   if(IMG.bg&&IMG.bg.width){
-    tileLayer(IMG.bg, 0, IMG.bg.height, 0, H, 0.28);          // 전체 풍경(멀리) — 느리게
-    const gsY=Math.round(IMG.bg.height*0.742), gsH=IMG.bg.height-gsY; // 풀+흙 띠(원본 비율)
-    tileLayer(IMG.bg, gsY, gsH, GROUND, H-GROUND, 1.0);       // 바닥(가까이) — 빠르게
+    const gsY=Math.round(IMG.bg.height*0.742), gsH=IMG.bg.height-gsY; // 풀선 기준
+    const ov=26; // 바닥 띠를 살짝 위로 올려 풍경과의 경계선을 풀로 덮음
+    tileLayer(IMG.bg, 0, gsY, 0, GROUND, 0.28);              // 하늘~풀선 풍경 → 땅 위쪽에만, 느리게
+    tileLayer(IMG.bg, gsY, gsH, GROUND-ov, H-GROUND+ov, 1.0); // 풀+흙 바닥 → 땅 아래쪽에만, 빠르게
   } else { ctx.fillStyle="#9fd0f5"; ctx.fillRect(0,0,W,H); }
   for(const c of coins) drawCoin(c);
   for(const o of obstacles) drawObstacle(o);
