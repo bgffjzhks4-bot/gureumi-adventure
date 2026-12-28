@@ -117,8 +117,12 @@ const prefersRM=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: r
 function reduced(){ return save.reducedMotion||prefersRM; }
 
 const OB_TYPES=[ {kind:"spike",w:46,h:56,cause:"가시(바닥)"}, {kind:"spike2",w:92,h:56,cause:"가시(넓은)"}, {kind:"bird",w:76,h:52,cause:"구름새(공중)"} ];
-function spawnObstacle(){ const t=OB_TYPES[Math.floor(Math.random()*OB_TYPES.length)]; let y=(t.kind==="bird")?(GROUND-150-Math.floor(Math.random()*70)):GROUND; obstacles.push({x:W+60,y,w:t.w,h:t.h,kind:t.kind,cause:t.cause,passed:false,ph:Math.random()*6}); }
-function spawnCoin(){ const y=GROUND-70-Math.floor(Math.random()*180); coins.push({x:W+60,y,r:17,got:false,t:Math.random()*6}); }
+function spawnObstacle(){ const t=OB_TYPES[Math.floor(Math.random()*OB_TYPES.length)]; let y=(t.kind==="bird")?(GROUND-150-Math.floor(Math.random()*70)):GROUND; let x=W+60;
+  if(t.kind==="bird"){ for(const c of coins){ if(Math.abs(c.x-x)<150&&Math.abs(c.y-y)<110){ x+=230; break; } } } // 별과 안 겹치게
+  obstacles.push({x,y,w:t.w,h:t.h,kind:t.kind,cause:t.cause,passed:false,ph:Math.random()*6}); }
+function spawnCoin(){ let y=GROUND-70-Math.floor(Math.random()*180), x=W+60;
+  for(const o of obstacles){ if(o.kind==="bird"&&Math.abs(o.x-x)<150&&Math.abs(o.y-y)<110){ x+=230; break; } } // 새와 안 겹치게
+  coins.push({x,y,r:17,got:false,t:Math.random()*6}); }
 
 function startGame(){ speedKey=save.speedKey; baseSpeed=SPEEDS[speedKey].v; scrollSpeed=baseSpeed;
   dog.x=235; dog.y=GROUND; dog.vy=0; dog.jumps=0; dog.onGround=true; dog.blinkT=0; dog.run=0; dog.squash=0;
@@ -234,9 +238,12 @@ function drawObstacle(o){
     else { ctx.fillStyle="#9b7ff0"; ctx.beginPath(); ctx.arc(cx,cy,o.h/2,0,7); ctx.fill(); }
   } else {
     const img = (o.kind==="spike2")?IMG.spike3:IMG.spike1;
-    if(img&&img.width){ const h=o.h*1.32, w=(o.kind==="spike2")?o.w*1.18:h*img.width/img.height;
-      ctx.fillStyle="rgba(30,40,60,.16)"; ctx.beginPath(); ctx.ellipse(o.x+o.w/2,o.y+5,w*0.42,7,0,0,7); ctx.fill();
-      ctx.drawImage(img,o.x+o.w/2-w/2,o.y-h,w,h); }
+    if(img&&img.width){ const h=o.h*1.42, w=(o.kind==="spike2")?o.w*1.22:h*img.width/img.height; const px=o.x+o.w/2-w/2, py=o.y-h;
+      ctx.fillStyle="rgba(30,40,60,.2)"; ctx.beginPath(); ctx.ellipse(o.x+o.w/2,o.y+5,w*0.44,8,0,0,7); ctx.fill();
+      // 어두운 외곽선: 초록 배경 위에서 가시가 또렷하게 보이도록 두 번 겹쳐 그림
+      ctx.save(); ctx.shadowColor="rgba(12,22,40,.92)"; ctx.shadowBlur=10;
+      ctx.drawImage(img,px,py,w,h); ctx.drawImage(img,px,py,w,h);
+      ctx.restore(); }
     else { ctx.fillStyle="#e24"; ctx.beginPath(); ctx.moveTo(o.x,o.y); ctx.lineTo(o.x+o.w/2,o.y-o.h); ctx.lineTo(o.x+o.w,o.y); ctx.fill(); }
   }
 }
