@@ -102,7 +102,7 @@ function tone(f,dur,type,vol,when){ if(save.muted||!actx)return; try{ const o=ac
 const sfx={ jump(){tone(620,.12,"sine",.05);tone(880,.1,"sine",.03,.02);}, jump2(){tone(840,.12,"sine",.05);tone(1120,.1,"sine",.03,.02);}, point(){tone(990,.08,"triangle",.04);}, star(){tone(880,.07,"triangle",.05);tone(1320,.08,"triangle",.05,.06);tone(1760,.09,"triangle",.04,.12);}, crash(){tone(180,.3,"sawtooth",.08);tone(120,.3,"square",.05,.02);} };
 
 const cv=document.getElementById("game"), ctx=cv.getContext("2d");
-const W=1280,H=720,GROUND=592;
+const W=1280,H=720,GROUND=605;
 const GRAV=0.86, JUMP_V=-16.4;
 const IMG={}; const SRC={bg:"./assets/bg_clean.png",fox:"./assets/fox.png",star:"./assets/star.png",bird:"./assets/bird.png",spike1:"./assets/spike_single.png",spike3:"./assets/spike_triple.png"};
 const STATE={INTRO:"intro",START:"start",PLAY:"play",PAUSE:"pause",OVER:"over"};
@@ -193,12 +193,12 @@ function render(){
   ctx.save(); if(shake>0&&!reduced()) ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
   // 배경: 먼 풍경은 천천히(시차), 바닥 띠는 빠르게 → 거울 타일링으로 경계선·빈칸 없이 무한 연속
   if(IMG.bg&&IMG.bg.width){
-    const skyBot=Math.round(IMG.bg.height*0.60);  // 하늘·성·산까지만(파란 호수 위에서 자름)
-    const FG_STOP=0.66, FG_SBOT=0.985;            // 앞 지형 소스: 큰 나무 꼭대기(0.66)까지 포함 ~ 흙 끝
-    const FG_DTOP=410, FG_FEATHER=50;             // 앞 지형 윗선 + 윗 haze 페더 높이(큰 나무는 불투명 유지)
-    tileLayer(IMG.bg, 0, skyBot, 0, GROUND, 0.28);   // 먼 풍경(하늘·산) → 느리게
-    // 원근 안개: 보이는 배경(페더 구간까지)을 옅게 덮어 뒤로 물러나게 → 앞 지형과 또렷이 구분
-    ctx.fillStyle="rgba(206,228,255,0.26)"; ctx.fillRect(0,0,W,FG_DTOP+FG_FEATHER);
+    const skyBot=Math.round(IMG.bg.height*0.66);  // 하늘·구름·호수(나무 꼭대기 위에서 자름)
+    const FG_STOP=0.66, FG_SBOT=0.99;             // 앞 지형 소스: 나무 꼭대기(0.66) ~ 흙 끝
+    const FG_DTOP=314, FG_FEATHER=68;             // 앞 지형 윗선 + 윗 haze 페더(큰 나무는 불투명 유지)
+    tileLayer(IMG.bg, 0, skyBot, 0, GROUND, 0.28);   // 먼 풍경(하늘·호수) → 느리게
+    // 원근 안개: 배경을 아주 옅게 덮어 뒤로 물러나게 → 앞 지형과 또렷이 구분
+    ctx.fillStyle="rgba(210,230,255,0.14)"; ctx.fillRect(0,0,W,FG_DTOP+FG_FEATHER);
     // 앞 지형: 큰 나무는 불투명, 나무 위 옅은 haze 부분만 페더로 배경에 녹임
     drawGround(FG_STOP, FG_SBOT, FG_DTOP, FG_FEATHER);
   } else { ctx.fillStyle="#9fd0f5"; ctx.fillRect(0,0,W,H); }
