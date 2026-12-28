@@ -1,0 +1,70 @@
+{
+  "schema": "pds-schema-v2",
+  "description": "Plan-Do-See 다이어리 데이터 모델. 서버(Pantry 공개 바스켓)에 JSON 1건으로 영속화한다.",
+  "timezone_rule": "모든 날짜 계산(지연 판정 등)은 Asia/Seoul 기준. 날짜는 YYYY-MM-DD, 시각은 ISO-8601(UTC Z) 저장, 화면은 KST 표시.",
+  "store": {
+    "provider": "getpantry.cloud",
+    "basket": "pds",
+    "note": "로그인·API 키 없음. 링크(바스켓)를 아는 사람은 누구나 읽고 쓸 수 있음(접근 제어는 T07)."
+  },
+  "tables": {
+    "plans": {
+      "description": "계획. 수정해도 이전 값은 history[]에 보존.",
+      "columns": {
+        "id": "string (plan_ULID, PK)",
+        "title": "string",
+        "period_start": "string (YYYY-MM-DD)",
+        "period_end": "string (YYYY-MM-DD)",
+        "priority": "string (high|mid|low)",
+        "success_criteria": "string",
+        "estimate_min": "number (분)",
+        "next_improvement": "string|null (See에서 반영된 개선점 1줄)",
+        "created_at": "string (ISO-8601)",
+        "history": "array<{changed_at, title, period_start, period_end, priority, success_criteria, estimate_min}> (수정 전 스냅샷 누적)"
+      }
+    },
+    "todos": {
+      "description": "할 일. plan에 소속. 삭제는 soft delete.",
+      "columns": {
+        "id": "string (todo_ULID, PK)",
+        "plan_id": "string (FK → plans.id)",
+        "title": "string",
+        "due": "string (YYYY-MM-DD)|null",
+        "priority": "string (high|mid|low)",
+        "tags": "array<string>",
+        "estimate_min": "number (분)",
+        "status": "string (doing|done)",
+        "deleted": "boolean",
+        "created_at": "string (ISO-8601)",
+        "updated_at": "string (ISO-8601)"
+      }
+    },
+    "runs": {
+      "description": "실행 기록. todo에 연결. 계획 값을 덮어쓰지 않는 별도 테이블.",
+      "columns": {
+        "id": "string (run_ULID, PK)",
+        "todo_id": "string (FK → todos.id)",
+        "start_at": "string (ISO-8601)",
+        "end_at": "string (ISO-8601)",
+        "actual_min": "number (분)",
+        "block_reason": "string|null",
+        "idempotency_key": "string (중복 저장 방지용 유니크 키)",
+        "created_at": "string (ISO-8601)"
+      }
+    }
+  },
+  "relations": [
+    "plans 1 : N todos (todos.plan_id → plans.id)",
+    "todos 1 : N runs (runs.todo_id → todos.id)"
+  ],
+  "aggregation_rules": {
+    "plan_count": "해당 계획의 삭제되지 않은 할 일 수",
+    "done_count": "그중 status=done 인 할 일 수",
+    "delayed_count": "status=doing 이고 due < (오늘 KST) 인 할 일 수. done 은 지연 집계 제외",
+    "blocked_count": "block_reason 이 하나 이상 기록된(=연결된 run 에 block_reason 존재) 할 일 수",
+    "estimate_sum": "대상 할 일 estimate_min 합계(없으면 0)",
+    "actual_sum": "대상 할 일에 연결된 run.actual_min 합계(없으면 0)",
+    "diff": "actual_sum - estimate_sum"
+  },
+  "idempotency": "같은 todo 완료 처리는 status 필드로 멱등 처리(이미 done 이면 변화 없음). 실행 기록은 idempotency_key 로 중복 삽입 방지."
+}
