@@ -137,7 +137,7 @@ function quitToHome(){ state=STATE.START; refreshStart(); showOnly(startScreen);
 function doJump(){ inputCount++; if(state!==STATE.PLAY)return; if(dog.jumps<2){ dog.vy=JUMP_V*(dog.jumps===0?1:0.86); dog.jumps++; dog.onGround=false; jumpCount++; dog.squash=0.26; (dog.jumps===1?sfx.jump():sfx.jump2()); if(!reduced()) for(let i=0;i<7;i++) particles.push({x:dog.x-10,y:dog.y-4,vx:(Math.random()-.5)*3,vy:Math.random()*2+1,life:18,r:4,col:"#ffffff"}); } }
 
 let lastTs=performance.now();
-function loop(ts){ let dt=ts-lastTs; lastTs=ts; if(dt>50)dt=50; const step=dt/16.6667; if(state===STATE.PLAY) update(step,dt); else sunT+=dt; render(); requestAnimationFrame(loop); }
+function loop(ts){ if(typeof window!=="undefined"&&window.__simMode) return; let dt=ts-lastTs; lastTs=ts; if(dt>50)dt=50; const step=dt/16.6667; if(state===STATE.PLAY) update(step,dt); else sunT+=dt; render(); requestAnimationFrame(loop); }
 function update(step,dtMs){
   elapsedMs+=dtMs; sunT+=dtMs; dog.blinkT+=dtMs; dog.run+=step*(scrollSpeed*0.14);
   if(dog.squash>0) dog.squash=Math.max(0,dog.squash-step*0.08);
@@ -261,6 +261,18 @@ document.addEventListener("visibilitychange",()=>{ if(document.hidden&&state===S
 window.__game={ get state(){return state;}, get score(){return score;}, get timeMs(){return elapsedMs;}, get inputCount(){return inputCount;}, get jumpCount(){return jumpCount;}, get saveStatus(){return save._status;}, get highScore(){return save.highScore;}, get logLen(){return save.log.length;}, start:startGame, jump:doJump, pause:pauseGame, resume:resumeGame };
 
 if(typeof globalThis!=="undefined"){ globalThis.__H={ render, startGame, drawPlayer, dog, IMG, pushO:o=>obstacles.push(o), pushC:c=>coins.push(c), setBg:v=>{bgScroll=v;}, ctx, cv }; }
+/* 테스트 전용: 자동 플레이봇으로 한 판을 끝까지 돌려 기록 반환(렌더 없이 로직만). 평소 플레이엔 __simMode가 꺼져 있어 영향 없음. */
+window.__simMode=false;
+window.__autoRun=function(speedKey,maxSteps){
+  window.__simMode=true; save.speedKey=speedKey; startGame();
+  const cap=maxSteps||120000; let steps=0;
+  while(state===STATE.PLAY&&steps<cap){
+    if(dog.onGround){ let best=null; for(const o of obstacles){ if(o.kind==="bird")continue; const gap=o.x-dog.x; if(gap>-10&&(best===null||gap<best))best=gap; } if(best!==null&&best<scrollSpeed*16)doJump(); }
+    update(1,16.6667); steps++;
+  }
+  const r={score:score,time:+(elapsedMs/1000).toFixed(1),cause:lastFailCause,speedKey:speedKey,speedVal:SPEEDS[speedKey].v,steps:steps};
+  window.__simMode=false; state=STATE.START; return r;
+};
 /* ============ 부팅(이미지 로드) ============ */
 function boot(){ document.getElementById("loading").style.display="none"; refreshStart(); showOnly(intro); requestAnimationFrame(loop); }
 let need=Object.keys(SRC), done=0;
