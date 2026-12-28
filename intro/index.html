@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>박정빈 자기소개</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#37425c; --head:#1f5a9e; --head2:#234e86; --band:#d0e6fb;
+    --link:#0f52a0; --btn:#2c66ad; --btn2:#245a9c; --soft:#5b6782;
+    --card:#ffffff; --line:#dbe9f7; --pill:#eef4fd; --pillink:#2a4f82;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  body{font-family:'Gowun Dodum',system-ui,sans-serif;color:var(--ink);
+    background:linear-gradient(180deg,#eaf4ff,#f3ecff 70%,#ffffff);line-height:1.6;}
+  img{max-width:100%;display:block;}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 20px;}
+
+  /* 헤더 (컴팩트 — 첫 화면에 소개가 함께 보이도록) */
+  .band{position:relative;background:var(--band);overflow:hidden;}
+  .band .inner{max-width:1120px;margin:0 auto;padding:22px 20px 20px;position:relative;}
+  .eyebrow{color:#3a5a86;font-size:14px;letter-spacing:1px;margin-bottom:4px;}
+  .band h1{font-family:'Jua',sans-serif;font-size:clamp(34px,5vw,52px);color:#2a3650;letter-spacing:2px;line-height:1.1;}
+  .purpose{color:#33507a;font-size:clamp(14px,1.8vw,17px);margin-top:8px;max-width:640px;}
+  .puppy-img{position:absolute;right:14px;top:50%;transform:translateY(-50%);height:128px;width:auto;}
+  @media(max-width:620px){.puppy-img{height:84px;right:4px;} .purpose{max-width:none;padding-right:92px;}}
+
+  main{padding:26px 0 10px;}
+  section{margin-bottom:30px;}
+  h2{font-family:'Jua',sans-serif;color:var(--head);font-size:clamp(21px,3vw,27px);margin-bottom:6px;}
+  .hint{color:var(--soft);font-size:13.5px;margin-bottom:16px;}
+
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+  @media(max-width:760px){.grid{grid-template-columns:1fr;}}
+  .card{background:var(--card);border:2px solid #e4eefb;border-radius:18px;padding:18px 18px 16px;
+    box-shadow:0 10px 26px rgba(90,143,214,.12);}
+  .card h3{font-family:'Jua',sans-serif;color:var(--head2);font-size:18px;margin-bottom:10px;}
+  .card p{font-size:14.5px;margin-bottom:6px;}
+  .card p b{color:var(--head2);}
+  .ev-btn{margin-top:8px;font-family:'Gowun Dodum';font-size:14px;color:#fff;background:var(--btn);
+    border:0;border-radius:999px;padding:8px 16px;cursor:pointer;}
+  .ev-btn:hover{background:var(--btn2);}
+  .ev{margin-top:10px;background:var(--pill);border:1px solid #dbe9f7;border-radius:12px;
+    padding:11px 13px;font-size:14px;color:var(--pillink);}
+  .ev a{color:var(--link);font-weight:bold;}
+
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+  @media(max-width:620px){.two{grid-template-columns:1fr;}}
+  .list{list-style:none;}
+  .list li{position:relative;padding-left:20px;margin:7px 0;font-size:15px;}
+  .list li::before{content:"";position:absolute;left:2px;top:9px;width:8px;height:8px;border-radius:50%;}
+  .pub li::before{background:#4a90d9;}
+  .pri li::before{background:#c0cbe0;}
+
+  .more p{font-size:15px;margin-bottom:10px;}
+  footer{text-align:center;padding:26px 20px 46px;color:var(--soft);font-size:13px;}
+
+  /* 초점 표시(키보드 접근성) */
+  a:focus-visible,.ev-btn:focus-visible{outline:3px solid #f5a623;outline-offset:2px;}
+
+  /* 큰 움직임 줄이기 설정 존중 */
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto;}
+    *{transition:none!important;animation:none!important;}
+  }
+</style>
+</head>
+<body>
+
+  <header class="band">
+    <div class="inner">
+      <img class="puppy-img" src="./puppy.png" alt="구름 위에 앉은 강아지 일러스트">
+      <p class="eyebrow">☁️ 자기소개 · COVER LETTER</p>
+      <h1>박정빈</h1>
+      <p class="purpose">채용 담당자님께, 맡은 일을 끝까지 꼼꼼하게 해내는 <b>예비 보안 엔지니어</b>임을 보여드리기 위한 페이지입니다.</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+
+    <section>
+      <h2>나를 소개합니다</h2>
+      <p class="hint">각 카드의 ‘근거 보기’ 버튼을 누르면(마우스 클릭 또는 키보드 Tab→Enter·Space) 근거가 펼쳐집니다.</p>
+      <div class="grid">
+
+        <article class="card">
+          <h3>끝까지 해내는 꼼꼼함</h3>
+          <p><b>상황</b> 보안 실습에서 점검 항목이 수십 개로 많았을 때,</p>
+          <p><b>행동</b> 식별·공격·검증 항목을 표로 만들어 하나씩 빠짐없이 진행했고,</p>
+          <p><b>결과</b> 모든 항목을 기한 안에 누락 0건으로 완수했습니다.</p>
+          <button class="ev-btn" type="button" aria-expanded="false" aria-controls="ev1">근거 보기</button>
+          <div class="ev" id="ev1" hidden>항목별 점검 기록(식별·공격·검증)을 직접 노트로 정리해, 빠진 항목 없이 마무리한 과정을 남겨 두었습니다.</div>
+        </article>
+
+        <article class="card">
+          <h3>기록으로 문제 해결</h3>
+          <p><b>상황</b> 실습 중 같은 오류로 반복해서 막혔을 때,</p>
+          <p><b>행동</b> 오류의 원인과 해결 과정을 매번 글로 정리해 두었고,</p>
+          <p><b>결과</b> 다음에 같은 오류를 만났을 때 해결 시간을 크게 줄였습니다.</p>
+          <button class="ev-btn" type="button" aria-expanded="false" aria-controls="ev2">근거 보기</button>
+          <div class="ev" id="ev2" hidden>오류 → 원인 → 해결 순서로 쌓아 온 ‘오류 해결 노트’가 저의 문제 해결 방식입니다.</div>
+        </article>
+
+        <article class="card">
+          <h3>직접 만들고 공개한 작업물</h3>
+          <p><b>상황</b> 배운 것을 직접 만들어 보고 싶었을 때,</p>
+          <p><b>행동</b> HTML·JavaScript로 2D 웹 게임을 만들어 공개 배포했고,</p>
+          <p><b>결과</b> 로그인 없이 누구나 플레이할 수 있는 게임을 완성했습니다.</p>
+          <button class="ev-btn" type="button" aria-expanded="false" aria-controls="ev3">근거 보기</button>
+          <div class="ev" id="ev3" hidden>직접 만들어 공개 배포한 웹 게임 →
+            <a href="https://bgffjzhks4-bot.github.io/gureumi-adventure/" target="_blank" rel="noopener">구르미 어드벤처 플레이하기</a></div>
+        </article>
+
+      </div>
+    </section>
+
+    <section>
+      <h2>공개 · 비공개 정보</h2>
+      <p class="hint">이 페이지에서 공개하기로 정한 정보와, 공개하지 않기로 정한 정보입니다.</p>
+      <div class="two">
+        <div class="card">
+          <h3>공개하는 정보</h3>
+          <ul class="list pub">
+            <li>관심 분야 — 네트워크 보안, DevSecOps</li>
+            <li>작업물 — 직접 만든 웹 게임</li>
+            <li>강점 — 꼼꼼함, 기록 습관</li>
+            <li>취미 — 스노보드</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>공개하지 않는 정보</h3>
+          <ul class="list pri">
+            <li>전화번호</li>
+            <li>이메일 주소</li>
+            <li>집 주소</li>
+            <li>생년월일</li>
+            <li>학교 이름</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="more">
+      <h2>더 알아보기</h2>
+      <div class="card">
+        <p><b>성장 이야기.</b> 다른 분야를 공부하다가, ‘연결’을 안전하게 지키는 일인 정보보안에 매력을 느껴 과감히 진로를 바꿨습니다. 비전공자이기에 오히려 기본부터 제대로 쌓아가고 있습니다.</p>
+        <p><b>지금.</b> 네트워크 보안 교육 과정에서 가상 환경 구축, 모의해킹, 보안 관제를 직접 실습하며 ‘공격’과 ‘방어’를 양쪽에서 익히고 있습니다.</p>
+        <p><b>앞으로.</b> 네트워크·보안 엔지니어로 현장 경험을 쌓고, 나아가 개발·보안·운영을 아우르는 DevSecOps 엔지니어로 성장하는 것이 목표입니다.</p>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>☁️ 박정빈 · 2026 · 끝이 아닌, 새로운 시작을 위한 이야기</footer>
+
+  <script>
+    document.querySelectorAll('.ev-btn').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        var panel = document.getElementById(btn.getAttribute('aria-controls'));
+        var open = btn.getAttribute('aria-expanded') === 'true';
+        btn.setAttribute('aria-expanded', String(!open));
+        btn.textContent = open ? '근거 보기' : '근거 닫기';
+        if (panel) panel.hidden = open;
+      });
+    });
+  </script>
+
+</body>
+</html>
