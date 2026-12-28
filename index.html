@@ -175,14 +175,28 @@ function tileLayer(img, sy, sh, dy, dh, speed){
     ctx.restore();
   }
 }
+// 바닥 띠: 오프스크린에 타일링한 뒤 윗가장자리를 투명 페더 처리 → 뒤 풍경과 자연스럽게 섞여 경계선이 사라짐
+let _gbuf=null,_gbx=null;
+function drawGround(sy, sh, ov){
+  const img=IMG.bg; if(!img||!img.width) return;
+  const dy=GROUND-ov, dh=H-dy;
+  if(!_gbuf){ _gbuf=document.createElement("canvas"); _gbuf.width=W; _gbuf.height=dh; _gbx=_gbuf.getContext("2d"); }
+  _gbx.clearRect(0,0,W,dh);
+  const tw=Math.max(1,Math.round(img.width*(dh/sh))), sc=bgScroll*1.0;
+  let i0=Math.floor(sc/tw)-1;
+  for(let i=i0;i*tw-sc<W;i++){ const x=i*tw-sc; const flip=(((i%2)+2)%2)===1; _gbx.save(); if(flip){_gbx.translate(x+tw,0);_gbx.scale(-1,1);}else _gbx.translate(x,0); _gbx.drawImage(img,0,sy,img.width,sh,0,0,tw,dh); _gbx.restore(); }
+  const fh=ov; _gbx.globalCompositeOperation="destination-out"; const g=_gbx.createLinearGradient(0,0,0,fh); g.addColorStop(0,"rgba(0,0,0,1)"); g.addColorStop(1,"rgba(0,0,0,0)"); _gbx.fillStyle=g; _gbx.fillRect(0,0,W,fh); _gbx.globalCompositeOperation="source-over";
+  ctx.drawImage(_gbuf,0,dy);
+}
 function render(){
   ctx.save(); if(shake>0&&!reduced()) ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
   // 배경: 먼 풍경은 천천히(시차), 바닥 띠는 빠르게 → 거울 타일링으로 경계선·빈칸 없이 무한 연속
   if(IMG.bg&&IMG.bg.width){
-    const gsY=Math.round(IMG.bg.height*0.742), gsH=IMG.bg.height-gsY; // 풀선 기준
-    const ov=26; // 바닥 띠를 살짝 위로 올려 풍경과의 경계선을 풀로 덮음
-    tileLayer(IMG.bg, 0, gsY, 0, GROUND, 0.28);              // 하늘~풀선 풍경 → 땅 위쪽에만, 느리게
-    tileLayer(IMG.bg, gsY, gsH, GROUND-ov, H-GROUND+ov, 1.0); // 풀+흙 바닥 → 땅 아래쪽에만, 빠르게
+    const skyBot=Math.round(IMG.bg.height*0.60);  // 하늘·성·산까지만(파란 호수 위에서 자름)
+    const grTop=Math.round(IMG.bg.height*0.72);   // 풀 시작
+    const grBot=Math.round(IMG.bg.height*0.985);  // 흙 끝(맨 아래 파란 가장자리 제외)
+    tileLayer(IMG.bg, 0, skyBot, 0, GROUND, 0.28);   // 하늘~산(호수 제외) → 땅 위, 느리게
+    drawGround(grTop, grBot-grTop, 40);               // 풀+흙 바닥 — 윗가장자리 페더로 경계선 제거
   } else { ctx.fillStyle="#9fd0f5"; ctx.fillRect(0,0,W,H); }
   for(const c of coins) drawCoin(c);
   for(const o of obstacles) drawObstacle(o);
