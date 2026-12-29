@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>박정빈 — 소개 (패스키 비공개 영역)</title>
+<style>
+  :root{--bg:#0f1624;--card:#17202e;--card2:#1d2838;--line:#2a3647;--txt:#eef3fb;--dim:#9fb0c7;--accent:#ffb64a;--accent2:#4ea1ff;--ok:#39d98a;--bad:#ff6b6b;--lock:#b48cff}
+  *{box-sizing:border-box}
+  body{margin:0;background:linear-gradient(180deg,#0f1624,#0b111c);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;line-height:1.6;padding:18px 14px 70px}
+  .wrap{max-width:760px;margin:0 auto}
+  h1{font-size:24px;margin:0 0 2px}
+  .sub{color:var(--dim);font-size:13.5px;margin-bottom:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:18px;margin-bottom:14px}
+  .pub{border-left:3px solid var(--accent2)}
+  .priv{border-left:3px solid var(--lock)}
+  h2{font-size:16.5px;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+  .badge{font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px}
+  .badge.pub{background:rgba(78,161,255,.15);color:var(--accent2)}
+  .badge.priv{background:rgba(180,140,255,.15);color:var(--lock)}
+  label{display:block;font-size:11.5px;color:var(--dim);margin:6px 0 2px}
+  input{width:100%;background:#0c1119;border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:9px 10px;font-size:13.5px;font-family:inherit}
+  .btn{appearance:none;border:0;border-radius:9px;padding:9px 14px;font-size:13.5px;font-weight:700;cursor:pointer;background:var(--accent);color:#231600;margin-top:10px}
+  .btn.sec{background:var(--card2);color:var(--txt);border:1px solid var(--line)}
+  .btn.lock{background:var(--lock);color:#1a1030}
+  .btn.sm{padding:5px 9px;font-size:12px;margin-top:0}
+  .btn.danger{background:var(--bad);color:#fff}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+  .row>div{flex:1;min-width:140px}
+  .item{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:8px;background:var(--card2)}
+  .meta{font-size:12px;color:var(--dim)}
+  ul{margin:6px 0;padding-left:18px}
+  li{margin:4px 0}
+  .msg{font-size:12.5px;margin-top:8px}
+  .msg.ok{color:var(--ok)} .msg.err{color:var(--bad)}
+  .locked{color:var(--dim);font-size:13px;text-align:center;padding:16px;border:1px dashed var(--line);border-radius:10px}
+  #privArea{display:none}
+  .userbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>👋 박정빈</h1>
+  <div class="sub">네트워크 보안을 공부하는 비전공 출신 — DevSecOps를 향해 가는 중.</div>
+
+  <!-- 공개 영역 -->
+  <div class="card pub">
+    <h2>🌐 공개 소개 <span class="badge pub">PUBLIC · 누구나 볼 수 있음</span></h2>
+    <p>안녕하세요. 국비 네트워크 보안 과정을 거치며 리눅스 서버·모의해킹·관제(SOC)를 실습하고 있습니다. 처음엔 터미널도 낯설었지만, 지금은 팀 프로젝트에서 서버 진단과 검증을 맡아 진행합니다.</p>
+    <ul>
+      <li>관심 분야: 네트워크 보안 → DevSecOps</li>
+      <li>최근 한 일: 리눅스 서버 구축, Wazuh 관제, IPsec VPN, 모의해킹 방어전</li>
+      <li>목표: 보안을 기반으로 자동화·개발까지 아우르는 엔지니어</li>
+    </ul>
+    <p class="meta">※ 이 공개 소개에는 실제 연락처·신분증 같은 개인정보를 넣지 않습니다.</p>
+  </div>
+
+  <!-- 패스키 인증 -->
+  <div class="card">
+    <h2>🔑 패스키(WebAuthn) 인증</h2>
+    <div class="meta" style="margin-bottom:8px">비밀번호 없이 기기 인증(지문/Face ID 등)으로 로그인합니다. 비공개 영역은 로그인 후에만 보입니다.</div>
+    <div class="row">
+      <div><label>사용자 이름(아이디)</label><input id="username" placeholder="예: jeongbin"></div>
+      <div><label>패스키 이름(등록 시)</label><input id="pkname" placeholder="예: 내 맥북 Touch ID"></div>
+    </div>
+    <div class="row">
+      <button class="btn lock" id="regBtn">패스키 등록</button>
+      <button class="btn" id="loginBtn">패스키로 로그인</button>
+      <button class="btn sec" id="logoutBtn" style="display:none">로그아웃</button>
+    </div>
+    <div id="authMsg" class="msg"></div>
+  </div>
+
+  <!-- 비공개 영역 -->
+  <div class="card priv">
+    <h2>🔒 비공개 영역 <span class="badge priv">PRIVATE · 로그인해야 보임</span></h2>
+    <div id="lockedBox" class="locked">패스키로 로그인하면 내 비공개 메모가 보입니다. (로그인 전에는 서버가 내용을 주지 않습니다)</div>
+    <div id="privArea">
+      <div class="userbar" style="margin-bottom:8px">
+        <div class="meta">로그인됨: <b id="who"></b></div>
+      </div>
+      <div class="row">
+        <div><label>비공개 메모 추가 (가상의 내용만)</label><input id="newItem" placeholder="예: 지원할 회사 목록 / 프로젝트 메모"></div>
+        <button class="btn lock sm" id="addItemBtn">추가</button>
+      </div>
+      <div id="items"></div>
+
+      <h2 style="font-size:14px;margin-top:16px">등록된 패스키</h2>
+      <div id="creds"></div>
+    </div>
+  </div>
+
+  <div class="meta">🔒 비공개 내용은 가상의 예시이며 실제 개인정보가 아닙니다. 서명 검증·세션은 서버에서 처리되고, 서버에는 공개키만 저장됩니다(개인키는 전송되지 않음).</div>
+</div>
+
+<script type="module">
+import { startRegistration, startAuthentication } from "https://cdn.jsdelivr.net/npm/@simplewebauthn/browser@13/+esm";
+
+const FN = "https://ppvffsuchpfoxmdfzbth.supabase.co/functions/v1/webauthn";
+const KEY = "sb_publishable_hxdNyTlcSQuLyk_xjdMiDQ_83yzeKbb";
+const $ = (id) => document.getElementById(id);
+let TOKEN = localStorage.getItem("pk_token") || null;
+
+async function fn(action, extra = {}) {
+  const r = await fetch(FN, { method: "POST", headers: { "content-type": "application/json", apikey: KEY }, body: JSON.stringify({ action, ...extra }) });
+  let data = {}; try { data = await r.json(); } catch {}
+  return { status: r.status, data };
+}
+function el(tag, cls, text){ const e=document.createElement(tag); if(cls)e.className=cls; if(text!=null)e.textContent=text; return e; }
+function msg(t, ok){ const m=$("authMsg"); m.className="msg "+(ok?"ok":"err"); m.textContent=t; }
+
+async function register(){
+  const username=$("username").value.trim(); const name=$("pkname").value.trim()||"패스키";
+  if(!username) return msg("사용자 이름을 넣어주세요", false);
+  try{
+    const opt = await fn("reg_options", { username });
+    if(opt.status!==200) return msg("등록 옵션 실패: "+(opt.data.error||opt.status), false);
+    const attResp = await startRegistration({ optionsJSON: opt.data });
+    const res = await fn("reg_verify", { username, name, response: attResp });
+    if(res.data.verified) msg("패스키 등록 완료! 이제 '패스키로 로그인'을 눌러보세요.", true);
+    else msg("등록 검증 실패: "+(res.data.error||""), false);
+  }catch(e){ msg("등록 취소/실패: "+e.message, false); }
+}
+async function login(){
+  const username=$("username").value.trim();
+  if(!username) return msg("사용자 이름을 넣어주세요", false);
+  try{
+    const opt = await fn("auth_options", { username });
+    if(opt.status!==200) return msg("로그인 옵션 실패: "+(opt.data.error||opt.status), false);
+    const assResp = await startAuthentication({ optionsJSON: opt.data });
+    const res = await fn("auth_verify", { username, response: assResp });
+    if(res.data.verified){ TOKEN=res.data.token; localStorage.setItem("pk_token",TOKEN); msg("로그인 성공!", true); await showPrivate(); }
+    else msg("로그인 실패(서명 검증 실패): "+(res.data.error||""), false);
+  }catch(e){ msg("로그인 취소/실패: "+e.message, false); }
+}
+async function logout(){
+  await fn("logout", { token: TOKEN });
+  TOKEN=null; localStorage.removeItem("pk_token");
+  $("privArea").style.display="none"; $("lockedBox").style.display="block"; $("logoutBtn").style.display="none";
+  msg("로그아웃됨", true);
+}
+async function showPrivate(){
+  const me = await fn("me", { token: TOKEN });
+  if(me.status!==200){ TOKEN=null; localStorage.removeItem("pk_token"); $("privArea").style.display="none"; $("lockedBox").style.display="block"; $("logoutBtn").style.display="none"; return; }
+  $("who").textContent = me.data.username;
+  $("lockedBox").style.display="none"; $("privArea").style.display="block"; $("logoutBtn").style.display="";
+  renderItems(me.data.items||[]);
+  const cr = await fn("list_creds", { token: TOKEN });
+  renderCreds(cr.data.credentials||[]);
+}
+function renderItems(items){
+  const box=$("items"); box.innerHTML="";
+  if(!items.length){ box.appendChild(el("div","meta","아직 비공개 메모가 없어요. 3개 이상 추가해보세요.")); return; }
+  items.forEach(it=>{ const d=el("div","item"); d.appendChild(el("div",null,it.content)); d.appendChild(el("div","meta",(it.created_at||"").slice(0,10))); box.appendChild(d); });
+}
+function renderCreds(creds){
+  const box=$("creds"); box.innerHTML="";
+  if(!creds.length){ box.appendChild(el("div","meta","등록된 패스키 없음")); return; }
+  creds.forEach(c=>{
+    const d=el("div","item"); const bar=el("div","userbar");
+    bar.appendChild(el("div",null,`${c.name||"패스키"}  ·  ${(c.created_at||"").slice(0,10)}  ·  …${c.cred_tail}`));
+    const del=el("button","btn danger sm","삭제"); del.onclick=async()=>{ if(confirm("이 패스키를 삭제할까요?")){ const r=await fn("del_cred",{token:TOKEN,cred_id:c.id}); alert("삭제됨. 남은 패스키: "+(r.data.remaining)+"개"); showPrivate(); } };
+    bar.appendChild(del); d.appendChild(bar); box.appendChild(d);
+  });
+}
+async function addItem(){
+  const v=$("newItem").value.trim(); if(!v) return;
+  await fn("add_item", { token: TOKEN, content: v });
+  $("newItem").value=""; showPrivate();
+}
+
+$("regBtn").onclick=register;
+$("loginBtn").onclick=login;
+$("logoutBtn").onclick=logout;
+$("addItemBtn").onclick=addItem;
+if(TOKEN) showPrivate();
+
+// 테스트 훅
+window.__t08 = { fn, get token(){return TOKEN;} };
+</script>
+</body>
+</html>
