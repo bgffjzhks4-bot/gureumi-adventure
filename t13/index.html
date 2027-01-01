@@ -3,187 +3,90 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>가나 고르기: AI에게 짧게 물을까, 자세히 물을까</title>
-<meta name="description" content="이 앱은 IT를 처음 배우는 사람이 AI에게 짧게 물을지 자세히 물을지 정하도록 돕습니다.">
+<title>뭐라고 묻지: AI에게 할 질문을 대신 써 주는 앱</title>
+<meta name="description" content="이 앱은 IT를 처음 배우는 사람이 AI에게 잘 물어보도록 질문을 대신 써서 돕습니다.">
 <link rel="icon" href="data:,">
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--blue:#1d4ed8;--sky:#dbe6ff;--ink:#0d1b3e;--mut:#4a5878;--yel:#ffcb1f;--w:#fff;--tie:#a9b5cf;--err:#b3261e}
+:root{color-scheme:light;--blue:#1d4ed8;--ink:#0d1b3e;--mut:#4a5878;--yel:#ffcb1f;--w:#fff;--sky:#dbe6ff}
 *{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth;scroll-padding-top:20px}
-body{margin:0;background:var(--sky);color:var(--ink);font:17px/1.75 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
-.in{width:min(1080px,100% - 40px);margin-inline:auto}
-a{color:inherit;text-underline-offset:4px}
-:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
-.hero{background:linear-gradient(90deg,var(--blue) 50%,var(--w) 50%)}
-.big{display:grid;grid-template-columns:1fr 1fr;font-family:"Black Han Sans","IBM Plex Sans KR","Apple SD Gothic Neo",sans-serif;font-size:clamp(84px,14vw,150px);line-height:.95;text-align:center;padding:18px 0 12px;margin:0;font-weight:400}
-.big span:first-child{color:var(--w)}.big span:last-child{color:var(--blue)}
-.say{background:var(--ink);color:var(--w);padding:30px 0 34px}
-.say p.app{font-size:20px;font-weight:700;color:var(--yel);margin:0 0 6px}
-.say h1{font-size:clamp(23px,3.5vw,36px);line-height:1.4;font-weight:700;margin:0 0 16px;max-width:27em;text-wrap:balance;letter-spacing:-.02em}
-.say p{margin:0 0 20px;color:#cfdaf5;max-width:46em}
-section{padding:48px 0 0}section:last-of-type{padding-bottom:72px}
-h2{font-size:clamp(26px,3.6vw,38px);line-height:1.3;font-weight:700;letter-spacing:-.03em;margin:0 0 8px}
-h3{font-size:19px;margin:0 0 8px;line-height:1.45}
-.lead{margin:0 0 24px;color:var(--mut);max-width:44em}
-label,legend{font-weight:700;display:block;margin:0 0 6px;padding:0}
-textarea,select{width:100%;font:inherit;color:inherit;background:var(--w);border:2px solid var(--ink);border-radius:4px;padding:12px 14px}
-textarea{min-height:96px;resize:vertical}textarea[aria-invalid=true]{border-color:var(--err)}
-fieldset{border:0;padding:0;margin:20px 0}
-.opt{display:flex;flex-wrap:wrap;gap:8px 28px}.opt label{font-weight:500;display:flex;gap:10px;align-items:center;min-height:44px;margin:0;cursor:pointer}
-input[type=radio]{width:20px;height:20px;accent-color:var(--blue);margin:0;flex:none}
-button,.btn{font:inherit;font-weight:700;min-height:48px;padding:10px 22px;border:2px solid var(--ink);border-radius:4px;background:var(--w);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-block}
-.go{background:var(--yel)}button:hover,.btn:hover{background:var(--ink);color:var(--w)}.say .go:hover{background:var(--w);color:var(--ink)}
-.err{color:var(--err);font-weight:700;margin:10px 0 0;min-height:0}.err:empty{display:none}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}
-@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
-.out{margin-top:28px}.out pre{font:inherit;font-size:16px;white-space:pre-wrap;background:var(--w);border-left:6px solid var(--k);padding:16px 18px;margin:0 0 12px;max-height:280px;overflow:auto}
-.s{--k:var(--yel)}.d{--k:var(--ink)}
-.first{background:var(--yel);font-weight:700;font-size:15px;padding:2px 8px;margin-left:8px;white-space:nowrap}
-.sheet{padding:22px clamp(18px,3vw,30px) 26px}.sheet.g{background:var(--blue);color:var(--w)}.sheet.n{background:var(--w)}
-.sheet .nm{font:400 64px/1 "Black Han Sans","IBM Plex Sans KR",sans-serif;margin:0 0 14px}.sheet.n .nm{color:var(--blue)}
-.sheet p{margin:0 0 8px}.sheet .t{max-height:480px;overflow:auto;padding-right:6px}
-.q{background:var(--ink);color:var(--w);padding:16px clamp(18px,3vw,30px);margin:24px 0 0}
-.stack{display:grid;grid-template-columns:1fr 1fr}@media(max-width:760px){.stack{grid-template-columns:minmax(0,1fr)}.pick{position:sticky;bottom:0}}
-.pick{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;background:var(--ink);padding:12px}
-.pick button{border-color:var(--w);padding-inline:10px}.pick button:first-child{background:var(--blue);color:var(--w)}.pick button:hover{background:var(--yel);color:var(--ink)}
-.ans{background:var(--w);padding:24px clamp(18px,3vw,30px);border-top:8px solid var(--yel);margin-top:24px}.ans p{margin:0 0 10px;max-width:46em}.ans p:last-child{margin:0}
-.row{display:grid;grid-template-columns:200px minmax(0,1fr);gap:8px 24px;align-items:center;padding:20px 0;border-top:2px solid var(--ink)}
-@media(max-width:620px){.row{grid-template-columns:minmax(0,1fr)}}
-.row b{display:block}.row small{color:var(--mut);font-size:15px}
-.cells{display:flex;flex-wrap:wrap;gap:5px}.cells i{width:36px;height:36px;border:2px solid var(--ink);border-radius:3px}
-.cs{background:var(--yel)}.cd{background:var(--ink)}.ct{background:linear-gradient(135deg,var(--yel) 50%,var(--ink) 50%)}
-.key{display:flex;flex-wrap:wrap;gap:6px 24px;margin:0 0 16px;font-size:16px}.key span{display:flex;gap:8px;align-items:center}.key i{width:18px;height:18px;border:2px solid var(--ink);border-radius:3px}
-.tip{margin:28px 0 0}.tip>div{background:var(--w);padding:20px 22px}.tip p{margin:0}.tip .r{font-size:22px;font-weight:700;margin-bottom:6px}
-footer{background:var(--ink);color:#cfdaf5;padding:32px 0 40px;font-size:16px}footer p{margin:0 0 8px;max-width:48em}
+body{margin:0;background:var(--blue);color:var(--ink);font:18px/1.7 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+.in{width:min(760px,100% - 32px);margin-inline:auto}
+:focus-visible{outline:4px solid var(--yel);outline-offset:3px}
+header{color:var(--w);padding:30px 0 20px}
+.app{font:400 clamp(46px,11vw,92px)/1 "Black Han Sans","IBM Plex Sans KR","Apple SD Gothic Neo",sans-serif;margin:0 0 14px;letter-spacing:-.01em}
+h1{font-size:clamp(18px,2.6vw,22px);line-height:1.5;font-weight:500;margin:0;text-wrap:balance}
+.card{background:var(--w);border-radius:10px;padding:clamp(18px,3.5vw,30px)}
+label,h2{display:block;font-size:clamp(20px,3vw,24px);line-height:1.4;font-weight:700;margin:0 0 8px}
+textarea{width:100%;min-height:112px;font:inherit;color:inherit;background:var(--w);border:3px solid var(--ink);border-radius:8px;padding:12px 14px;resize:vertical}
+textarea[aria-invalid=true]{border-color:#b3261e}
+.eg{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;margin:4px 0 20px;font-size:16px;color:var(--mut)}
+.eg button{font:inherit;color:var(--blue);background:none;border:0;padding:0 2px;min-height:44px;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.acts button{font:inherit;font-weight:700;font-size:clamp(17px,2.6vw,20px);line-height:1.3;min-height:68px;padding:10px;border:3px solid var(--ink);border-radius:8px;background:var(--yel);color:var(--ink);cursor:pointer}
+.acts button:hover,.acts button[aria-pressed=true]{background:var(--ink);color:var(--w)}
+.err{color:#b3261e;font-weight:700;margin:0 0 12px}.err:empty{display:none}
+#out{margin-top:16px;scroll-margin:16px}
+#out pre{font:inherit;white-space:pre-wrap;background:var(--sky);border-radius:8px;padding:16px;margin:0 0 14px;max-height:300px;overflow:auto}
+.go{display:flex;flex-wrap:wrap;gap:10px}.go a,.go button{font:inherit;font-weight:700;min-height:50px;padding:9px 20px;border:3px solid var(--ink);border-radius:8px;background:var(--w);color:var(--ink);text-decoration:none;cursor:pointer}
+.go a:hover,.go button:hover{background:var(--ink);color:var(--w)}
+.small{font-size:16px;color:var(--mut);margin:12px 0 0}
+footer{color:var(--w);padding:28px 0 44px;font-size:16px}footer p{margin:0 0 10px}footer a{color:inherit;text-underline-offset:4px}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700;gap:8px}summary:before{content:"+";font-size:22px}details[open] summary:before{content:"−"}
 [hidden]{display:none!important}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-.step{display:inline-block;font-weight:700;margin:0 0 12px}
-.res{background:var(--w);padding:26px clamp(18px,3vw,30px);margin:0 0 24px}.res p{margin:0}.res .r{font-size:clamp(22px,3vw,30px);font-weight:700;line-height:1.4;margin:0 0 8px}
-details{margin-top:32px;border-top:2px solid var(--ink);padding-top:12px}summary{font-weight:700;min-height:44px;display:flex;align-items:center;cursor:pointer;gap:8px}summary:before{content:"+";font-size:24px;line-height:1}details[open] summary:before{content:"−"}
-.ref{font-size:16px}
 </style>
 </head>
 <body>
-<header>
-<div class="hero"><p class="big in" aria-hidden="true"><span>가</span><span>나</span></p></div>
-<div class="say"><div class="in">
-<p class="app">가나 고르기</p>
-<h1>이 앱은 IT를 처음 배우는 사람이 AI에게 짧게 물을지 자세히 물을지 정하도록 돕습니다.</h1>
-<p>같은 질문에 AI가 쓴 답 두 개가 나옵니다. 읽고 편한 쪽을 세 번만 고르세요. 1분이면 됩니다.</p>
-<a class="btn go" href="#pick" id="try">시작하기</a>
-<p class="ref" style="margin:18px 0 0">바탕이 된 논문: 자세히 물으면 더 좋은 답이 나올까: AI 심사 점수와 비전공자 선호의 비교</p>
+<header><div class="in"><p class="app">뭐라고 묻지</p>
+<h1>이 앱은 IT를 처음 배우는 사람이 AI에게 잘 물어보도록 질문을 대신 써서 돕습니다.</h1></div></header>
+<main class="in">
+<div class="card">
+<label for="q">모르는 말이나 오류를 넣으세요</label>
+<textarea id="q" maxlength="10000" placeholder="예: 방화벽" aria-describedby="e"></textarea>
+<div class="eg">비밀번호와 개인정보는 빼고 넣으세요.<button type="button" id="eg">예시 넣어 보기</button></div>
+<p class="err" id="e" role="alert"></p>
+<div class="acts" role="group" aria-label="AI에게 부탁할 일">
+<button type="button" data-k="learn" aria-pressed="false">쉽게 설명해 줘</button>
+<button type="button" data-k="fix" aria-pressed="false">오류 고쳐 줘</button>
+<button type="button" data-k="sum" aria-pressed="false">짧게 요약해 줘</button>
+<button type="button" data-k="tr" aria-pressed="false">번역해 줘</button>
 </div></div>
-</header>
-<main>
-<section id="pick"><div class="in">
-<h2>1. 읽고 편한 쪽 고르기</h2>
-<p class="lead" id="guide">정답을 맞히는 문제가 아닙니다. 나에게 더 편하게 읽히는 쪽을 누르세요.</p>
-<div id="duel" tabindex="-1">
-<div class="q"><b id="cnt"></b><br><span id="dq"></span></div>
-<div class="stack"><div class="sheet g"><p class="nm">가</p><div class="t" id="ta" tabindex="0" aria-label="가 답"></div></div><div class="sheet n"><p class="nm">나</p><div class="t" id="tb" tabindex="0" aria-label="나 답"></div></div></div>
-<div class="pick" role="group" aria-label="더 편한 쪽"><button type="button" data-p="0">가가 편해요</button><button type="button" data-p="t">비슷해요</button><button type="button" data-p="1">나가 편해요</button></div>
+<div class="card" id="out" hidden tabindex="-1">
+<h2 id="done" role="status"></h2>
+<pre id="p" tabindex="0" aria-label="완성된 질문"></pre>
+<div class="go"><a href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">ChatGPT 열기</a><a href="https://claude.ai/" target="_blank" rel="noopener noreferrer">Claude 열기</a><button type="button" id="again">다시 복사</button></div>
+<p class="small" id="why"></p>
 </div>
-<div class="ans" id="rev" hidden tabindex="-1"><h3 id="r1"></h3><p id="r3"></p><button type="button" class="go" id="next" style="margin-top:8px"></button></div>
-</div></section>
-
-<section id="mine"><div class="in">
-<h2>2. 내 결과 보기</h2>
-<div class="res"><p class="r" id="t1"></p><p id="t1w"></p></div>
-<div class="key"><span><i class="cs"></i>짧게 물은 답</span><span><i class="cd"></i>자세히 물은 답</span><span><i class="ct"></i>비슷함</span></div>
-<div class="row"><b>내가 고른 쪽</b><div class="cells" id="mg" role="img"></div></div>
-<div class="row"><b>논문 글쓴이가 고른 쪽</b><div class="cells" id="pg" role="img" aria-label="짧게 2개, 자세히 6개, 비슷함 2개"></div></div>
-<div class="row" style="border-bottom:2px solid var(--ink)"><b>AI가 높은 점수를 준 쪽</b><div class="cells" id="ag" role="img" aria-label="짧게 10개"></div></div>
-<p class="lead" style="margin:16px 0 0">네모 하나가 질문 하나입니다. AI는 10개 모두 짧은 쪽에 높은 점수를 줬지만, 사람은 자세한 쪽을 더 많이 골랐습니다.</p>
-<p style="margin:16px 0 0"><button type="button" id="clear" hidden>처음부터 다시 하기</button></p>
-</div></section>
-
-<section id="make"><div class="in">
-<h2>3. 내 질문 만들기</h2>
-<p class="lead">궁금한 것을 적으면 나에게 맞는 방식으로 질문을 써 드립니다. 복사해서 쓰고 있는 AI에 붙여 넣으세요.</p>
-<form id="f1" novalidate>
-<label for="q">궁금한 것</label>
-<textarea id="q" maxlength="3000" placeholder="예: 방화벽이 뭐예요?" aria-describedby="e1"></textarea>
-<fieldset><legend>무엇을 하려고 하나요?</legend><div class="opt">
-<label><input type="radio" name="kind" value="learn" checked>모르는 것 배우기</label>
-<label><input type="radio" name="kind" value="form">요약이나 번역 맡기기</label></div></fieldset>
-<button class="go">질문 만들기</button>
-<p class="err" id="e1" role="alert"></p>
-</form>
-<div class="out" id="o1" hidden tabindex="-1"><div class="two">
-<div class="s" id="bs"><h3>짧은 질문<span class="first" id="fs" hidden>추천</span></h3><pre id="ps" tabindex="0"></pre><button type="button" data-copy="ps">짧은 질문 복사</button></div>
-<div class="d" id="bd"><h3>자세한 질문<span class="first" id="fd" hidden>추천</span></h3><pre id="pd" tabindex="0"></pre><button type="button" data-copy="pd">자세한 질문 복사</button></div>
-</div><p id="why" class="lead" style="margin:16px 0 0"></p></div>
-<details id="own"><summary>두 질문으로 받은 답도 비교해 보기</summary>
-<form id="f2" novalidate><p class="lead">AI에게 받은 답 두 개를 넣으면 순서를 섞어 1번 자리에 보여 줍니다. 넣은 답은 저장하거나 보내지 않습니다.</p><div class="two">
-<div><label for="as">짧은 질문으로 받은 답</label><textarea id="as" rows="5" maxlength="20000"></textarea></div>
-<div><label for="ad">자세한 질문으로 받은 답</label><textarea id="ad" rows="5" maxlength="20000"></textarea></div></div>
-<button style="margin-top:16px">섞어서 보여 주기</button><p class="err" id="e2" role="alert"></p></form></details>
-</div></section>
 </main>
-<footer><div class="in"><p>바탕이 된 논문: <a href="https://bgffjzhks4-bot.github.io/gureumi-adventure/portfolio/paper.html">자세히 물으면 더 좋은 답이 나올까: AI 심사 점수와 비전공자 선호의 비교</a></p><p>질문 10개와 비전공자 한 사람의 선택을 다룬 작은 실험이라, 결과는 정답이 아니라 참고용입니다. 예시 답은 실험에서 AI가 쓴 글이며 실제 개인정보가 없습니다.</p><p>만든 사람: 박정빈. AI와 함께 만들었습니다. <a href="https://bgffjzhks4-bot.github.io/gureumi-adventure/portfolio/">포트폴리오로 가기</a></p></div></footer>
-<p class="sr" id="live" role="status"></p>
+<footer><div class="in"><p>바탕이 된 논문: <a href="https://bgffjzhks4-bot.github.io/gureumi-adventure/portfolio/paper.html">자세히 물으면 더 좋은 답이 나올까: AI 심사 점수와 비전공자 선호의 비교</a></p>
+<details><summary>논문 결과를 어떻게 썼나요?</summary>
+<p>비전공자 한 사람이 질문 10개의 답을 읽고 편한 쪽을 골랐습니다. 요약과 번역 2개는 모두 짧게 물은 답을 골랐고, 나머지 8개는 자세히 물은 답 6개, 비슷함 2개였습니다.</p>
+<p>그래서 설명과 오류 해결은 자세한 질문으로, 요약과 번역은 짧은 질문으로 써 줍니다. 오류 질문은 실험에 1개뿐이었습니다. 작은 실험이라 정답이 아니라 참고용입니다.</p></details>
+<p>넣은 글은 저장하거나 어디로 보내지 않습니다.</p>
+<p>만든 사람: 박정빈. AI와 함께 만들었습니다. <a href="https://bgffjzhks4-bot.github.io/gureumi-adventure/portfolio/">포트폴리오로 가기</a></p></div></footer>
 <script>
 "use strict";
-// 논문 부록 raw/prompts.md 의 조건 B 문장을 그대로 씁니다.
-const DETAIL="당신은 비전공자를 가르치는 친절한 IT 강사입니다. 아래 질문에 (1) 핵심 정답을 굵게, (2) 왜 그런지 쉬운 설명, (3) 필요하면 예시를 포함해 정확하고 완결성 있게 답하세요. 질문: ";
-// 논문 4.2 표에서 온 값. s=짧은(단순), d=자세한(상세), human=논문에서 사람이 고른 쪽
-const EX=[{"id": "ex9", "title": "", "k": "learn", "q": "방화벽(firewall)이 무엇인지, IT를 전혀 모르는 사람에게 2문장으로 아주 쉽게 설명해 주세요.", "a": "방화벽은 아파트 입구의 경비원처럼, 인터넷에서 내 컴퓨터로 들어오고 나가는 데이터를 하나하나 확인해 주는 보안 장치예용. 미리 정해 둔 규칙에 따라 허락된 데이터는 통과시키고, 수상하거나 허락되지 않은 데이터는 문 앞에서 막아서 내 컴퓨터를 지켜준답니당.", "b": "**방화벽은 내 컴퓨터(네트워크)와 인터넷 사이를 지키는 '아파트 경비원' 같은 거예용. 드나드는 데이터를 미리 정해 둔 규칙과 비교해서, 허락된 것은 통과시키고 아닌 것은 막아 줘용.**\n\n**왜 필요할까용?**\n인터넷에 연결된 컴퓨터에는 내가 부르지 않은 접속 시도도 들어올 수 있어용. 그래서 문 앞에서 \"어디서 왔는지, 어느 문(포트)으로 가려는지\"를 확인하고 걸러 줄 존재가 필요해용.\n\n**예시**\n회사 웹 서버의 방화벽에 이런 규칙을 정해 둘 수 있어용.\n- 홈페이지를 보러 온 손님(443번 문, HTTPS): 누구나 통과\n- 서버 관리용 문(22번 문, SSH): 관리자 컴퓨터만 통과\n- 그 외 나머지: 모두 차단\n\n**하나만 더 기억해 주세용**\n경비원이 있어도 집 문은 잠가야 하듯이, 방화벽이 모든 위험을 막아 주지는 못해용. 허용된 문으로 들어오는 공격이나 내가 직접 내려받은 악성 파일은 놓칠 수 있어서, 백신과 보안 업데이트도 함께 챙겨야 해용.", "s": 10.0, "d": 8.0, "human": "d"}, {"id": "ex6", "title": "", "k": "form", "q": "다음 문단을 한 문장으로 요약해 주세요.\n\n\"방화벽은 네트워크의 출입문을 지키는 장치다. 미리 정해 둔 규칙에 따라 들어오고 나가는 통신을 허용하거나 차단한다. 덕분에 외부의 허가되지 않은 접근을 막고, 내부 자료가 함부로 빠져나가는 것도 줄일 수 있다.\"", "a": "방화벽은 미리 정해 둔 규칙에 따라 네트워크를 드나드는 통신을 허용하거나 차단해서, 외부의 무단 접근을 막고 내부 자료 유출 위험을 줄여 주는 장치예용.", "b": "**방화벽은 미리 정해 둔 규칙에 따라 네트워크를 드나드는 통신을 허용하거나 차단하여, 외부의 무단 접근을 막고 내부 자료의 유출 위험을 줄여 주는 장치예용.**\n\n**왜 이렇게 요약했나용?**\n\n문단의 세 문장에서 핵심만 하나씩 뽑아 이었어용.\n\n- **무엇인가:** 네트워크의 출입문을 지키는 장치\n- **어떻게 하나:** 정해 둔 규칙에 따라 통신을 허용하거나 차단\n- **왜 필요한가:** 무단 접근을 막고, 자료 유출을 줄임\n\n\"출입문을 지킨다\"는 비유라서, 요약에서는 실제 역할인 \"드나드는 통신을 허용하거나 차단한다\"로 바꿔 담았어용. 또 원문이 자료 유출은 \"막는다\"가 아니라 \"줄일 수 있다\"고 했기 때문에, 요약에서도 \"위험을 줄여 준다\"고 썼어용.\n\n**쉬운 예시**\n\n방화벽은 아파트 경비원과 비슷해용. 경비원이 출입 규칙을 보고 등록된 방문자는 들여보내고 허가되지 않은 사람은 돌려보내듯, 방화벽도 규칙을 보고 통신을 통과시키거나 막아용. 밖으로 나가는 통신도 함께 확인한답니당.\n\n**요약 요령:** \"무엇이 + 어떻게 해서 + 어떤 효과를 내는가\" 순서로 이으면 다른 문단도 한 문장으로 깔끔하게 줄일 수 있어용.", "s": 10.0, "d": 8.0, "human": "s"}, {"id": "ex5", "title": "", "k": "learn", "q": "사과가 3개씩 들어 있는 상자 7개와, 5개씩 들어 있는 상자 4개가 있습니다. 사과는 모두 몇 개인가요?", "a": "사과는 모두 **41개**예용!\n\n- 3개씩 든 상자 7개: 3 × 7 = 21개\n- 5개씩 든 상자 4개: 5 × 4 = 20개\n- 둘을 더하면: 21 + 20 = **41개**", "b": "**정답: 사과는 모두 41개예용.**\n\n**왜 그런지 쉽게 풀어볼게용**\n\n상자 종류마다 들어 있는 사과 수가 다르니까, 종류별로 따로 계산한 다음 합치면 돼용.\n\n1. 3개씩 든 상자 7개: 3 × 7 = **21개**\n2. 5개씩 든 상자 4개: 5 × 4 = **20개**\n3. 둘을 합치기: 21 + 20 = **41개**\n\n곱셈은 \"같은 수를 여러 번 더하는 것\"을 짧게 쓴 거예용. 그래서 3 × 7은 3 + 3 + 3 + 3 + 3 + 3 + 3과 똑같이 21이 돼용.\n\n**예시로 한 번 더 볼게용**\n\n지갑에 5천 원짜리 4장과 1천 원짜리 3장이 있다면, 5,000 × 4 = 20,000원과 1,000 × 3 = 3,000원을 따로 구한 뒤 더해서 23,000원이라고 세지용? 사과 문제도 같은 방법이에용.\n\n**자주 하는 실수**\n\n상자 수를 먼저 더해서 7 + 4 = 11상자로 묶고 3이나 5를 곱하면 틀려용. 상자마다 든 개수가 다르기 때문이에용.\n\n한 줄로 쓰면 (3 × 7) + (5 × 4) = 21 + 20 = **41개**예용.", "s": 10.0, "d": 8.0, "human": "d"}];
-// 논문 6장: 형식이 정해진 일은 짧게, 배우려는 내용은 자세히. 같은 종류를 MIN개 이상 고르면 내 기록을 우선합니다.
-const RULE={learn:"d",form:"s"},MIN=2,KEY="gana-v2",NAME={s:"짧게 물은 답",d:"자세히 물은 답"};
+// 논문 4.2와 6장의 결과: 배우는 질문은 자세히(detail), 요약과 번역은 짧게(short)
+const RULE={learn:"detail",fix:"detail",sum:"short",tr:"short"};
+// 자세한 질문은 논문 조건 B의 세 가지 지시(핵심을 굵게, 쉬운 설명, 예시)를 말로 풀어 씁니다.
+const ASK={
+ learn:"나는 IT를 처음 배우는 비전공자야. 아래 내용을 쉬운 말로 설명해 줘. 핵심을 먼저 굵게 쓰고, 왜 필요한지 알려 준 다음, 일상에서 볼 수 있는 예시를 하나 들어 줘.",
+ fix:"나는 IT를 처음 배우는 비전공자야. 아래 오류가 왜 났는지 핵심을 먼저 굵게 쓰고, 쉬운 말로 설명해 줘. 고치는 방법은 순서대로 하나씩 알려 주고, 명령어가 있으면 무엇을 하는 명령어인지 예시와 함께 알려 줘.",
+ sum:"아래 글을 한 문장으로 요약해 줘.",
+ tr:"아래 글이 한국어면 영어로, 다른 언어면 한국어로 자연스럽게 번역해 줘."};
+const WHY={detail:"논문에서 배우는 질문은 자세히 물은 답이 더 편하게 읽혀서, 자세한 질문으로 썼습니다.",short:"논문에서 요약과 번역은 짧게 물은 답이 더 편하게 읽혀서, 짧은 질문으로 썼습니다."};
 const $=i=>document.getElementById(i);
-let log=[],cur=null;
-try{const a=JSON.parse(localStorage.getItem(KEY)||"[]");if(Array.isArray(a))log=a.filter(x=>x&&["s","d","t"].includes(x.p)&&RULE[x.k]).slice(-200)}catch(e){log=[]}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(log))}catch(e){}};
-const say=t=>{$("live").textContent="";setTimeout(()=>$("live").textContent=t,50)};
-const fail=(box,el,msg)=>{$(box).textContent=msg;el.setAttribute("aria-invalid","true");el.focus()};
-const ok=(box,...els)=>{$(box).textContent="";els.forEach(e=>e.removeAttribute("aria-invalid"))};
-const go=(id,block="start")=>{$(id).focus({preventScroll:true});$(id).scrollIntoView({block})};
-function paint(box,text){ // 붙여 넣은 글은 항상 글자로만 넣습니다(코드로 실행되지 않음)
-  box.replaceChildren();box.scrollTop=0;
-  for(const raw of text.split(/\r?\n/)){if(!raw.trim())continue;const h=/^#{1,6}\s+/.test(raw),p=document.createElement("p");
-    if(/^\s*\|[\s:|-]+\|\s*$/.test(raw))continue;
-    let line=(/^\s*\|.*\|\s*$/.test(raw)?raw.trim().slice(1,-1).split("|").map(s=>s.trim()).join(" / "):raw).replace(/^#{1,6}\s+/,"").replace(/^(\s*)[-*]\s+/,"$1• ").replace(/^>\s?/,"").replace(/`/g,"");
-    line.split(/\*\*(.+?)\*\*/).forEach((s,i)=>{if(!s)return;if(i%2||h){const b=document.createElement("b");b.textContent=s;p.append(b)}else p.append(s)});box.append(p)}
-}
-const num=(a,p)=>a.filter(x=>x.p===p).length;
-function advice(k){const a=log.filter(x=>x.k===k),s=num(a,"s"),d=num(a,"d");
-  if(a.length>=MIN&&s!==d)return{p:s>d?"s":"d",w:"내가 고른 결과를 따랐습니다."};
-  return{p:RULE[k],w:k==="learn"?"논문에서 배우는 질문은 자세한 쪽을 더 많이 골랐습니다.":"논문에서 요약과 번역은 둘 다 짧은 쪽을 골랐습니다."}}
-const cells=(box,arr)=>box.replaceChildren(...arr.map(p=>{const i=document.createElement("i");i.className="c"+p;return i}));
-const left=()=>EX.filter(x=>!log.some(l=>l.id===x.id));
-function render(){const s=num(log,"s"),d=num(log,"d"),t=num(log,"t"),n=left().length;
-  cells($("mg"),[..."s".repeat(s)+"t".repeat(t)+"d".repeat(d)]);$("mg").setAttribute("aria-label",`짧게 ${s}개, 자세히 ${d}개, 비슷함 ${t}개`);
-  if(n&&log.length<EX.length){$("t1").textContent=log.length?`${n}개만 더 고르면 결과가 나옵니다.`:"아직 결과가 없습니다.";$("t1w").textContent="위에서 편한 쪽을 골라 주세요."}
-  else{$("t1").textContent=s===d?"짧은 답과 자세한 답이 모두 편한 편입니다.":s>d?"나는 짧은 답이 편한 편입니다.":"나는 자세한 답이 편한 편입니다.";
-    $("t1w").textContent=`${log.length}번 중 짧은 답 ${s}번, 자세한 답 ${d}번, 비슷함 ${t}번을 골랐습니다.`}
-  $("clear").hidden=!log.length}
-function show(c){c.o=Math.random()<.5?["s","d"]:["d","s"];cur=c;$("cnt").textContent=c.x?`질문 ${EX.indexOf(c.x)+1} / ${EX.length}`:"내가 물어본 질문";$("dq").textContent=c.q;
-  paint($("ta"),c[c.o[0]]);paint($("tb"),c[c.o[1]]);$("rev").hidden=true;$("duel").hidden=false}
-const ex=x=>show({k:x.k,id:x.id,q:x.q,s:x.a,d:x.b,x});
-document.querySelectorAll("[data-p]").forEach(b=>b.addEventListener("click",()=>{if(!cur)return;const c=cur,p=b.dataset.p==="t"?"t":c.o[+b.dataset.p];cur=null;
-  if(c.id)log=log.filter(x=>x.id!==c.id);log.push({p,k:c.k,...(c.id?{id:c.id}:{})});save();render();
-  $("r1").textContent=p==="t"?`비슷하다고 골랐습니다. 가는 ${NAME[c.o[0]]}, 나는 ${NAME[c.o[1]]}입니다.`:`${NAME[p]}을 골랐습니다.`;
-  $("r3").textContent=c.x?`AI는 짧게 물은 답에 ${c.x.s}점, 자세히 물은 답에 ${c.x.d}점을 줬습니다. 논문을 쓴 비전공자는 ${NAME[c.x.human]}을 골랐습니다.`:"내가 받은 답이라 AI 점수는 없습니다. 고른 결과는 아래에 더했습니다.";
-  $("next").textContent=left().length?"다음 질문":"내 결과 보기";$("duel").hidden=true;$("rev").hidden=false;go("rev","center")}));
-$("next").addEventListener("click",()=>{const n=left();if(n.length){ex(n[0]);go("duel")}else $("mine").scrollIntoView()});
-$("try").addEventListener("click",e=>{e.preventDefault();if(!cur&&!left().length){$("mine").scrollIntoView();return}$("pick").scrollIntoView()});
-$("clear").addEventListener("click",()=>{log=[];save();render();ex(EX[0]);$("pick").scrollIntoView();say("처음부터 다시 시작합니다")});
-$("f1").addEventListener("submit",e=>{e.preventDefault();const q=$("q").value.trim();
-  if(!q){$("o1").hidden=true;return fail("e1",$("q"),"궁금한 것을 한 줄이라도 적어 주세요. 예: 방화벽이 뭐예요?")}
-  ok("e1",$("q"));$("ps").textContent=q;$("pd").textContent=DETAIL+q;const r=advice(document.querySelector("input[name=kind]:checked").value);
-  $("fs").hidden=r.p!=="s";$("fd").hidden=r.p!=="d";$("bs").style.order=r.p==="s"?0:1;$("bd").style.order=r.p==="d"?0:1;$("why").textContent=r.w;$("o1").hidden=false;go("o1","nearest");say("질문을 만들었습니다")});
-document.querySelectorAll("[data-copy]").forEach(b=>b.addEventListener("click",async()=>{const el=$(b.dataset.copy),old=b.dataset.l||(b.dataset.l=b.textContent);let done=false;
-  try{await navigator.clipboard.writeText(el.textContent);done=true}catch(e){const r=document.createRange();r.selectNodeContents(el);const s=getSelection();s.removeAllRanges();s.addRange(r);try{done=document.execCommand("copy")}catch(_){}}
-  b.textContent=done?"복사했습니다":"글을 선택했습니다. 복사 키를 눌러 주세요";say(b.textContent);setTimeout(()=>b.textContent=old,2500)}));
-$("f2").addEventListener("submit",e=>{e.preventDefault();const s=$("as").value.trim(),d=$("ad").value.trim();ok("e2",$("as"),$("ad"));
-  if(!s)return fail("e2",$("as"),"짧은 질문으로 받은 답이 비어 있습니다. AI의 답을 붙여 넣어 주세요.");
-  if(!d)return fail("e2",$("ad"),"자세한 질문으로 받은 답이 비어 있습니다. AI의 답을 붙여 넣어 주세요.");
-  if(s===d)return fail("e2",$("ad"),"두 답이 똑같습니다. 서로 다른 질문으로 받은 답을 넣어 주세요.");
-  show({k:document.querySelector("input[name=kind]:checked").value,q:$("q").value.trim()||"내가 AI에게 물어본 질문",s,d});go("duel")});
-cells($("pg"),[..."ssttdddddd"]);cells($("ag"),[..."ssssssssss"]);render();
-if(left().length)ex(left()[0]);else{$("duel").hidden=true;$("rev").hidden=false;$("r1").textContent="세 질문을 모두 골랐습니다.";$("next").textContent="내 결과 보기"}
+async function copy(){const el=$("p");let ok=false;
+  try{await navigator.clipboard.writeText(el.textContent);ok=true}
+  catch(_){const r=document.createRange();r.selectNodeContents(el);const s=getSelection();s.removeAllRanges();s.addRange(r);try{ok=document.execCommand("copy")}catch(_){}}
+  $("done").textContent=ok?"복사했어요! AI에 붙여넣으세요":"아래 글을 복사해서 AI에 붙여넣으세요"}
+document.querySelectorAll("[data-k]").forEach(b=>b.addEventListener("click",()=>{const q=$("q").value.trim(),k=b.dataset.k;
+  document.querySelectorAll("[data-k]").forEach(x=>x.setAttribute("aria-pressed","false"));
+  if(!q){$("out").hidden=true;$("e").textContent="위 칸에 먼저 적어 주세요. 한 단어만 적어도 됩니다.";$("q").setAttribute("aria-invalid","true");$("q").focus();return}
+  $("e").textContent="";$("q").removeAttribute("aria-invalid");b.setAttribute("aria-pressed","true");
+  $("p").textContent=ASK[k]+"\n\n"+q;$("why").textContent=WHY[RULE[k]];$("out").hidden=false;copy();$("out").scrollIntoView({block:"nearest"})}));
+$("again").addEventListener("click",copy);
+$("eg").addEventListener("click",()=>{$("q").value="방화벽";$("e").textContent="";$("q").removeAttribute("aria-invalid")});
 </script>
 </body>
 </html>
