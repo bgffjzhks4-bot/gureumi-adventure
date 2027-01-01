@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>가나 고르기: 나에게 잘 읽히는 AI 질문법 찾기</title>
-<meta name="description" content="이 앱은 IT를 처음 배우는 사람이 AI에게 물을 때, 자기에게 더 잘 읽히는 질문법을 찾도록 돕습니다.">
+<title>가나 고르기: AI에게 짧게 물을까, 자세히 물을까</title>
+<meta name="description" content="이 앱은 IT를 처음 배우는 사람이 AI에게 짧게 물을지 자세히 물을지 정하도록 돕습니다.">
 <link rel="icon" href="data:,">
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -16,13 +16,13 @@ body{margin:0;background:var(--sky);color:var(--ink);font:17px/1.75 "IBM Plex Sa
 a{color:inherit;text-underline-offset:4px}
 :focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 .hero{background:linear-gradient(90deg,var(--blue) 50%,var(--w) 50%)}
-.big{display:grid;grid-template-columns:1fr 1fr;font-family:"Black Han Sans","IBM Plex Sans KR","Apple SD Gothic Neo",sans-serif;font-size:clamp(130px,27vw,300px);line-height:.95;text-align:center;padding:28px 0 20px;margin:0;font-weight:400}
+.big{display:grid;grid-template-columns:1fr 1fr;font-family:"Black Han Sans","IBM Plex Sans KR","Apple SD Gothic Neo",sans-serif;font-size:clamp(84px,14vw,150px);line-height:.95;text-align:center;padding:18px 0 12px;margin:0;font-weight:400}
 .big span:first-child{color:var(--w)}.big span:last-child{color:var(--blue)}
 .say{background:var(--ink);color:var(--w);padding:30px 0 34px}
 .say p.app{font-size:20px;font-weight:700;color:var(--yel);margin:0 0 6px}
 .say h1{font-size:clamp(23px,3.5vw,36px);line-height:1.4;font-weight:700;margin:0 0 16px;max-width:27em;text-wrap:balance;letter-spacing:-.02em}
 .say p{margin:0 0 20px;color:#cfdaf5;max-width:46em}
-section{padding:64px 0 0}section:last-of-type{padding-bottom:72px}
+section{padding:48px 0 0}section:last-of-type{padding-bottom:72px}
 h2{font-size:clamp(26px,3.6vw,38px);line-height:1.3;font-weight:700;letter-spacing:-.03em;margin:0 0 8px}
 h3{font-size:19px;margin:0 0 8px;line-height:1.45}
 .lead{margin:0 0 24px;color:var(--mut);max-width:44em}
@@ -59,6 +59,10 @@ footer{background:var(--ink);color:#cfdaf5;padding:32px 0 40px;font-size:16px}fo
 [hidden]{display:none!important}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.step{display:inline-block;font-weight:700;margin:0 0 12px}
+.res{background:var(--w);padding:26px clamp(18px,3vw,30px);margin:0 0 24px}.res p{margin:0}.res .r{font-size:clamp(22px,3vw,30px);font-weight:700;line-height:1.4;margin:0 0 8px}
+details{margin-top:32px;border-top:2px solid var(--ink);padding-top:12px}summary{font-weight:700;min-height:44px;display:flex;align-items:center;cursor:pointer;gap:8px}summary:before{content:"+";font-size:24px;line-height:1}details[open] summary:before{content:"−"}
+.ref{font-size:16px}
 </style>
 </head>
 <body>
@@ -66,84 +70,76 @@ footer{background:var(--ink);color:#cfdaf5;padding:32px 0 40px;font-size:16px}fo
 <div class="hero"><p class="big in" aria-hidden="true"><span>가</span><span>나</span></p></div>
 <div class="say"><div class="in">
 <p class="app">가나 고르기</p>
-<h1>이 앱은 IT를 처음 배우는 사람이 AI에게 물을 때, 자기에게 더 잘 읽히는 질문법을 찾도록 돕습니다.</h1>
-<p>바탕이 된 논문: <a href="https://bgffjzhks4-bot.github.io/gureumi-adventure/portfolio/paper.html">자세히 물으면 더 좋은 답이 나올까: AI 심사 점수와 비전공자 선호의 비교</a>. AI가 점수를 높게 준 답과 비전공자가 고른 답은 질문 10개 중 2개에서만 같았습니다. 그래서 이 앱은 점수 대신 직접 읽고 고르게 합니다.</p>
-<a class="btn go" href="#pick" id="try">예시 답 두 개 읽고 골라 보기</a>
+<h1>이 앱은 IT를 처음 배우는 사람이 AI에게 짧게 물을지 자세히 물을지 정하도록 돕습니다.</h1>
+<p>같은 질문에 AI가 쓴 답 두 개가 나옵니다. 읽고 편한 쪽을 세 번만 고르세요. 1분이면 됩니다.</p>
+<a class="btn go" href="#pick" id="try">시작하기</a>
+<p class="ref" style="margin:18px 0 0">바탕이 된 논문: 자세히 물으면 더 좋은 답이 나올까: AI 심사 점수와 비전공자 선호의 비교</p>
 </div></div>
 </header>
 <main>
-<section id="make"><div class="in">
-<h2>1. 내 질문을 두 가지로 바꾸기</h2>
-<p class="lead">궁금한 것을 적으면 짧은 질문과 자세한 질문을 만들어 줍니다. 쓰고 있는 AI에서 새 대화를 두 개 열고 하나씩 붙여 넣으세요.</p>
-<form id="f1" novalidate>
-<label for="q">궁금한 것</label>
-<textarea id="q" maxlength="3000" placeholder="예: 방화벽이 뭐예요?" aria-describedby="e1"></textarea>
-<fieldset><legend>무엇을 하려는 질문인가요?</legend><div class="opt">
-<label><input type="radio" name="kind" value="learn" checked>모르는 것을 배우기</label>
-<label><input type="radio" name="kind" value="form">요약이나 번역 맡기기</label></div></fieldset>
-<button class="go">두 가지 질문 만들기</button>
-<p class="err" id="e1" role="alert"></p>
-</form>
-<div class="out" id="o1" hidden tabindex="-1"><div class="two">
-<div class="s"><h3>짧은 질문<span class="first" id="fs" hidden>먼저 물어볼 쪽</span></h3><pre id="ps" tabindex="0"></pre><button type="button" data-copy="ps">짧은 질문 복사</button></div>
-<div class="d"><h3>자세한 질문<span class="first" id="fd" hidden>먼저 물어볼 쪽</span></h3><pre id="pd" tabindex="0"></pre><button type="button" data-copy="pd">자세한 질문 복사</button></div>
-</div><p id="why" class="lead" style="margin:16px 0 0"></p></div>
-</div></section>
-
 <section id="pick"><div class="in">
-<h2>2. 어느 질문의 답인지 모른 채 고르기</h2>
-<p class="lead">두 답의 순서를 섞어 가와 나로 보여 줍니다. 맞고 틀림이 아니라 나에게 더 잘 읽히는 쪽을 고르면 됩니다.</p>
-<form id="f2" novalidate>
-<fieldset style="margin-top:0"><legend>어떤 답을 비교할까요?</legend><div class="opt">
-<label><input type="radio" name="src" value="ex" checked>논문에서 쓴 예시 답</label>
-<label><input type="radio" name="src" value="my">내가 AI에게 받은 답</label></div></fieldset>
-<div id="ex"><label for="exq">예시 질문</label><select id="exq"></select></div>
-<div id="my" hidden><div class="two">
-<div><label for="as">짧은 질문으로 받은 답</label><textarea id="as" rows="6" maxlength="20000"></textarea></div>
-<div><label for="ad">자세한 질문으로 받은 답</label><textarea id="ad" rows="6" maxlength="20000"></textarea></div></div>
-<fieldset><legend>무엇을 하려던 질문인가요?</legend><div class="opt">
-<label><input type="radio" name="kind2" value="learn" checked>모르는 것을 배우기</label>
-<label><input type="radio" name="kind2" value="form">요약이나 번역 맡기기</label></div></fieldset>
-<p class="lead" style="margin:0">붙여 넣은 답은 이 브라우저 안에서만 쓰고, 어디에도 보내거나 저장하지 않습니다.</p></div>
-<button class="go" style="margin-top:20px">순서를 섞어서 보여 주기</button>
-<p class="err" id="e2" role="alert"></p>
-</form>
-<div id="duel" hidden tabindex="-1">
-<div class="q"><b>질문</b><br><span id="dq"></span></div>
+<h2>1. 읽고 편한 쪽 고르기</h2>
+<p class="lead" id="guide">정답을 맞히는 문제가 아닙니다. 나에게 더 편하게 읽히는 쪽을 누르세요.</p>
+<div id="duel" tabindex="-1">
+<div class="q"><b id="cnt"></b><br><span id="dq"></span></div>
 <div class="stack"><div class="sheet g"><p class="nm">가</p><div class="t" id="ta" tabindex="0" aria-label="가 답"></div></div><div class="sheet n"><p class="nm">나</p><div class="t" id="tb" tabindex="0" aria-label="나 답"></div></div></div>
-<div class="pick" role="group" aria-label="더 잘 읽히는 쪽"><button type="button" data-p="0">가 고르기</button><button type="button" data-p="t">비슷해요</button><button type="button" data-p="1">나 고르기</button></div>
+<div class="pick" role="group" aria-label="더 편한 쪽"><button type="button" data-p="0">가가 편해요</button><button type="button" data-p="t">비슷해요</button><button type="button" data-p="1">나가 편해요</button></div>
 </div>
-<div class="ans" id="rev" hidden tabindex="-1"><h3 id="r1"></h3><p id="r2"></p><p id="r3"></p><button type="button" class="go" id="next" style="margin-top:8px">다른 답도 골라 보기</button> <a class="btn" href="#mine" style="margin-top:8px">내 결과 보기</a></div>
+<div class="ans" id="rev" hidden tabindex="-1"><h3 id="r1"></h3><p id="r3"></p><button type="button" class="go" id="next" style="margin-top:8px"></button></div>
 </div></section>
 
 <section id="mine"><div class="in">
-<h2>3. 내 결과와 논문 결과 비교하기</h2>
-<p class="lead" id="sum"></p>
-<div class="key"><span><i class="cs"></i>짧은 질문의 답</span><span><i class="cd"></i>자세한 질문의 답</span><span><i class="ct"></i>비슷함</span></div>
-<div class="row"><div><b>내가 고른 쪽</b><small id="mc"></small></div><div class="cells" id="mg" role="img"></div></div>
-<div class="row"><div><b>논문에서 사람이 고른 쪽</b><small>짧은 2, 자세한 6, 비슷 2</small></div><div class="cells" id="pg" role="img" aria-label="짧은 질문 2개, 자세한 질문 6개, 비슷함 2개"></div></div>
-<div class="row" style="border-bottom:2px solid var(--ink)"><div><b>논문에서 AI가 높게 준 쪽</b><small>평균 짧은 9.90점, 자세한 8.67점</small></div><div class="cells" id="ag" role="img" aria-label="짧은 질문 10개"></div></div>
-<div class="two tip"><div><h3>모르는 것을 배울 때</h3><p class="r" id="t1"></p><p id="t1w"></p></div><div><h3>요약이나 번역을 맡길 때</h3><p class="r" id="t2"></p><p id="t2w"></p></div></div>
-<p style="margin:24px 0 0"><button type="button" id="clear" hidden>내 기록 지우기</button></p>
+<h2>2. 내 결과 보기</h2>
+<div class="res"><p class="r" id="t1"></p><p id="t1w"></p></div>
+<div class="key"><span><i class="cs"></i>짧게 물은 답</span><span><i class="cd"></i>자세히 물은 답</span><span><i class="ct"></i>비슷함</span></div>
+<div class="row"><b>내가 고른 쪽</b><div class="cells" id="mg" role="img"></div></div>
+<div class="row"><b>논문 글쓴이가 고른 쪽</b><div class="cells" id="pg" role="img" aria-label="짧게 2개, 자세히 6개, 비슷함 2개"></div></div>
+<div class="row" style="border-bottom:2px solid var(--ink)"><b>AI가 높은 점수를 준 쪽</b><div class="cells" id="ag" role="img" aria-label="짧게 10개"></div></div>
+<p class="lead" style="margin:16px 0 0">네모 하나가 질문 하나입니다. AI는 10개 모두 짧은 쪽에 높은 점수를 줬지만, 사람은 자세한 쪽을 더 많이 골랐습니다.</p>
+<p style="margin:16px 0 0"><button type="button" id="clear" hidden>처음부터 다시 하기</button></p>
+</div></section>
+
+<section id="make"><div class="in">
+<h2>3. 내 질문 만들기</h2>
+<p class="lead">궁금한 것을 적으면 나에게 맞는 방식으로 질문을 써 드립니다. 복사해서 쓰고 있는 AI에 붙여 넣으세요.</p>
+<form id="f1" novalidate>
+<label for="q">궁금한 것</label>
+<textarea id="q" maxlength="3000" placeholder="예: 방화벽이 뭐예요?" aria-describedby="e1"></textarea>
+<fieldset><legend>무엇을 하려고 하나요?</legend><div class="opt">
+<label><input type="radio" name="kind" value="learn" checked>모르는 것 배우기</label>
+<label><input type="radio" name="kind" value="form">요약이나 번역 맡기기</label></div></fieldset>
+<button class="go">질문 만들기</button>
+<p class="err" id="e1" role="alert"></p>
+</form>
+<div class="out" id="o1" hidden tabindex="-1"><div class="two">
+<div class="s" id="bs"><h3>짧은 질문<span class="first" id="fs" hidden>추천</span></h3><pre id="ps" tabindex="0"></pre><button type="button" data-copy="ps">짧은 질문 복사</button></div>
+<div class="d" id="bd"><h3>자세한 질문<span class="first" id="fd" hidden>추천</span></h3><pre id="pd" tabindex="0"></pre><button type="button" data-copy="pd">자세한 질문 복사</button></div>
+</div><p id="why" class="lead" style="margin:16px 0 0"></p></div>
+<details id="own"><summary>두 질문으로 받은 답도 비교해 보기</summary>
+<form id="f2" novalidate><p class="lead">AI에게 받은 답 두 개를 넣으면 순서를 섞어 1번 자리에 보여 줍니다. 넣은 답은 저장하거나 보내지 않습니다.</p><div class="two">
+<div><label for="as">짧은 질문으로 받은 답</label><textarea id="as" rows="5" maxlength="20000"></textarea></div>
+<div><label for="ad">자세한 질문으로 받은 답</label><textarea id="ad" rows="5" maxlength="20000"></textarea></div></div>
+<button style="margin-top:16px">섞어서 보여 주기</button><p class="err" id="e2" role="alert"></p></form></details>
 </div></section>
 </main>
-<footer><div class="in"><p>논문은 질문 10개와 비전공자 한 사람의 선택을 다룬 작은 실험입니다. 모두에게 맞는 답이 아니라, 직접 비교해 볼 이유로 읽어 주세요.</p><p>예시 답은 논문 실험에서 AI가 쓴 글이며 실제 개인정보가 없습니다. 고른 결과만 이 브라우저에 저장됩니다.</p><p>만든 사람: 박정빈. AI와 함께 만들었습니다. <a href="https://bgffjzhks4-bot.github.io/gureumi-adventure/portfolio/">포트폴리오로 가기</a></p></div></footer>
+<footer><div class="in"><p>바탕이 된 논문: <a href="https://bgffjzhks4-bot.github.io/gureumi-adventure/portfolio/paper.html">자세히 물으면 더 좋은 답이 나올까: AI 심사 점수와 비전공자 선호의 비교</a></p><p>질문 10개와 비전공자 한 사람의 선택을 다룬 작은 실험이라, 결과는 정답이 아니라 참고용입니다. 예시 답은 실험에서 AI가 쓴 글이며 실제 개인정보가 없습니다.</p><p>만든 사람: 박정빈. AI와 함께 만들었습니다. <a href="https://bgffjzhks4-bot.github.io/gureumi-adventure/portfolio/">포트폴리오로 가기</a></p></div></footer>
 <p class="sr" id="live" role="status"></p>
 <script>
 "use strict";
 // 논문 부록 raw/prompts.md 의 조건 B 문장을 그대로 씁니다.
 const DETAIL="당신은 비전공자를 가르치는 친절한 IT 강사입니다. 아래 질문에 (1) 핵심 정답을 굵게, (2) 왜 그런지 쉬운 설명, (3) 필요하면 예시를 포함해 정확하고 완결성 있게 답하세요. 질문: ";
 // 논문 4.2 표에서 온 값. s=짧은(단순), d=자세한(상세), human=논문에서 사람이 고른 쪽
-const EX=[{"id": "ex9", "title": "방화벽을 아주 쉽게 설명하기", "k": "learn", "q": "방화벽(firewall)이 무엇인지, IT를 전혀 모르는 사람에게 2문장으로 아주 쉽게 설명해 주세요.", "a": "방화벽은 아파트 입구의 경비원처럼, 인터넷에서 내 컴퓨터로 들어오고 나가는 데이터를 하나하나 확인해 주는 보안 장치예용. 미리 정해 둔 규칙에 따라 허락된 데이터는 통과시키고, 수상하거나 허락되지 않은 데이터는 문 앞에서 막아서 내 컴퓨터를 지켜준답니당.", "b": "**방화벽은 내 컴퓨터(네트워크)와 인터넷 사이를 지키는 '아파트 경비원' 같은 거예용. 드나드는 데이터를 미리 정해 둔 규칙과 비교해서, 허락된 것은 통과시키고 아닌 것은 막아 줘용.**\n\n**왜 필요할까용?**\n인터넷에 연결된 컴퓨터에는 내가 부르지 않은 접속 시도도 들어올 수 있어용. 그래서 문 앞에서 \"어디서 왔는지, 어느 문(포트)으로 가려는지\"를 확인하고 걸러 줄 존재가 필요해용.\n\n**예시**\n회사 웹 서버의 방화벽에 이런 규칙을 정해 둘 수 있어용.\n- 홈페이지를 보러 온 손님(443번 문, HTTPS): 누구나 통과\n- 서버 관리용 문(22번 문, SSH): 관리자 컴퓨터만 통과\n- 그 외 나머지: 모두 차단\n\n**하나만 더 기억해 주세용**\n경비원이 있어도 집 문은 잠가야 하듯이, 방화벽이 모든 위험을 막아 주지는 못해용. 허용된 문으로 들어오는 공격이나 내가 직접 내려받은 악성 파일은 놓칠 수 있어서, 백신과 보안 업데이트도 함께 챙겨야 해용.", "s": 10.0, "d": 8.0, "human": "d"}, {"id": "ex6", "title": "방화벽 글을 한 문장으로 요약하기", "k": "form", "q": "다음 문단을 한 문장으로 요약해 주세요.\n\n\"방화벽은 네트워크의 출입문을 지키는 장치다. 미리 정해 둔 규칙에 따라 들어오고 나가는 통신을 허용하거나 차단한다. 덕분에 외부의 허가되지 않은 접근을 막고, 내부 자료가 함부로 빠져나가는 것도 줄일 수 있다.\"", "a": "방화벽은 미리 정해 둔 규칙에 따라 네트워크를 드나드는 통신을 허용하거나 차단해서, 외부의 무단 접근을 막고 내부 자료 유출 위험을 줄여 주는 장치예용.", "b": "**방화벽은 미리 정해 둔 규칙에 따라 네트워크를 드나드는 통신을 허용하거나 차단하여, 외부의 무단 접근을 막고 내부 자료의 유출 위험을 줄여 주는 장치예용.**\n\n**왜 이렇게 요약했나용?**\n\n문단의 세 문장에서 핵심만 하나씩 뽑아 이었어용.\n\n- **무엇인가:** 네트워크의 출입문을 지키는 장치\n- **어떻게 하나:** 정해 둔 규칙에 따라 통신을 허용하거나 차단\n- **왜 필요한가:** 무단 접근을 막고, 자료 유출을 줄임\n\n\"출입문을 지킨다\"는 비유라서, 요약에서는 실제 역할인 \"드나드는 통신을 허용하거나 차단한다\"로 바꿔 담았어용. 또 원문이 자료 유출은 \"막는다\"가 아니라 \"줄일 수 있다\"고 했기 때문에, 요약에서도 \"위험을 줄여 준다\"고 썼어용.\n\n**쉬운 예시**\n\n방화벽은 아파트 경비원과 비슷해용. 경비원이 출입 규칙을 보고 등록된 방문자는 들여보내고 허가되지 않은 사람은 돌려보내듯, 방화벽도 규칙을 보고 통신을 통과시키거나 막아용. 밖으로 나가는 통신도 함께 확인한답니당.\n\n**요약 요령:** \"무엇이 + 어떻게 해서 + 어떤 효과를 내는가\" 순서로 이으면 다른 문단도 한 문장으로 깔끔하게 줄일 수 있어용.", "s": 10.0, "d": 8.0, "human": "s"}, {"id": "ex8", "title": "피싱 메일 확인할 것 3가지", "k": "learn", "q": "어떤 이메일이 피싱(phishing) 이메일인지 의심할 때 확인해야 할 체크포인트 3가지를 알려주세요.", "a": "의심스러운 메일을 받으면 아래 3가지를 순서대로 확인해 보세용. 😊\n\n**1. 보낸 사람의 실제 주소**\n- 표시 이름은 누구나 마음대로 바꿀 수 있어용. 편지 봉투에 \"은행\"이라고 적혀 있어도 진짜 은행이 보냈다는 보장은 없는 것과 같아용.\n- 이름 말고 `@` 뒤의 도메인을 보세용. 예를 들어 `naver.com` 대신 `naver-security.com`이나 `navcr.com`처럼 비슷하게 꾸민 주소가 많아용.\n- 다만 주소 자체도 위조될 수 있어서, 주소가 맞아 보여도 2번과 3번까지 확인하는 게 좋아용.\n\n**2. 링크와 첨부파일**\n- 링크는 누르지 말고 마우스를 살짝 올려 보세용. 화면 구석에 실제로 연결되는 주소가 나와용. 휴대폰에서는 실수로 열기 쉬우니, PC에서 확인하는 편이 안전해용.\n- 주소는 첫 `/` 바로 앞부분이 진짜 주인이에용. `naver.com.login-check.xyz/...`의 주인은 네이버가 아니라 `login-check.xyz`예용.\n- 예상하지 못한 첨부파일은 열지 마세용. `.exe`, `.zip`, `.html`이나 매크로를 켜라고 하는 문서는 특히 조심해야 해용.\n\n**3. 급하게 재촉하거나 민감한 정보를 요구하는 내용**\n- \"24시간 안에 계정 정지\", \"미납 요금 즉시 납부\"처럼 겁을 줘서 생각할 틈을 없애는 게 대표적인 수법이에용.\n- 비밀번호, 인증번호, 카드번호를 요구하거나 송금해 달라고 하면 일단 피싱으로 의심하세용.\n- 요즘은 문장이 자연스러운 피싱 메일도 많아서, 맞춤법이 멀쩡하다고 안심하면 안 돼용.\n\n**그래도 헷갈린다면** 메일 속 링크나 전화번호는 쓰지 말고, 공식 앱이나 직접 검색해서 찾은 대표번호로 확인하세용.\n\n**이미 눌렀거나 정보를 입력했다면** 바로 비밀번호를 바꾸고 2단계 인증을 켜세용. 금융정보를 입력했다면 은행이나 카드사에 먼저 연락하고, 상담이 필요하면 KISA 118로 전화하면 돼용.", "b": "피싱 이메일은 은행, 택배사, 회사 등을 사칭해서 비밀번호나 돈을 빼내려는 '가짜 편지'예요. 편지를 받았을 때 **누가 보냈는지, 무엇을 요구하는지, 어디로 데려가는지**를 차례로 보면 돼요.\n\n## 핵심 정답\n\n1. **발신자의 실제 이메일 주소(도메인)가 진짜인지 확인하기**\n2. **긴급함이나 불안을 부추기며 개인정보·돈을 요구하는지 확인하기**\n3. **링크의 실제 주소와 첨부파일이 안전한지, 클릭하기 전에 확인하기**\n\n## 왜 그런지 쉬운 설명과 예시\n\n### 1. 발신자 주소\n화면에 보이는 이름은 보내는 사람이 마음대로 적을 수 있어요. 편지 봉투에 누구나 \"○○은행\"이라고 쓸 수 있는 것과 같아요. 그래서 이름 말고 **@ 뒤의 도메인**을 봐야 해요.\n\n- 정상: `help@mybank.com`\n- 의심: `help@rnybank.com` (m 대신 r과 n을 붙여 씀)\n- 의심: `help@mybank-security.net` (비슷해 보이지만 다른 도메인)\n\n발신 주소 자체도 위조되거나 해킹된 계정일 수 있어서, 주소가 맞아도 2번과 3번을 함께 확인해야 해요.\n\n### 2. 긴급함과 민감한 요구\n사람은 급하거나 겁이 나면 확인을 건너뛰기 쉬워요. 공격자는 바로 이 심리를 노려요.\n\n- \"24시간 안에 인증하지 않으면 계정이 정지됩니다\"\n- \"환급금을 받으려면 카드번호를 입력하세요\"\n- \"대표인데 지금 회의 중이니 급히 송금해 주세요\"\n\n정상적인 기관은 이메일로 비밀번호나 인증번호를 알려 달라고 하지 않아요.\n\n### 3. 링크와 첨부파일\n링크는 보이는 글자와 실제 이동하는 주소가 다를 수 있어요. 간판은 은행인데 문을 열면 사기꾼 사무실인 셈이에요.\n\n- **링크:** PC는 마우스를 올려서, 휴대폰은 보통 길게 눌러서 실제 주소를 확인해요. 이때 실수로 열지 않게 조심하세요.\n- **주소 읽는 법:** `https://mybank.com.login-check.net`의 진짜 주인은 `mybank.com`이 아니라 **`login-check.net`** 이에요. 첫 `/` 앞에 있는 주소의 끝부분을 보면 돼요.\n- **자물쇠와 https:** 통신이 암호화된다는 뜻일 뿐, 사이트가 진짜라는 보증은 아니에요.\n- **첨부파일:** `청구서.pdf.exe` 같은 실행파일, 예상하지 못한 압축파일, \"매크로를 사용하세요\"라고 하는 문서는 열지 마세요.\n\n## 한 번에 보는 예시\n\n> 보낸 사람: ○○은행 `\u003cnotice@mybank-security.net>`\n> 제목: [긴급] 오늘 안에 본인 인증을 하지 않으면 계좌가 정지됩니다\n> 내용: 아래 버튼을 눌러 비밀번호를 입력하세요.\n\n도메인이 공식 주소와 다르고, 시간을 압박하며, 링크에서 비밀번호를 요구해요. 세 가지에 모두 걸리는 전형적인 피싱이에요.\n\n## 의심될 때는 이렇게 하세요\n\n- **링크 클릭, 첨부파일 열기, 답장을 하지 않아요.**\n- 메일 속 연락처 대신 **공식 앱이나 직접 찾은 대표번호로 확인**해요.\n- 회사나 학원 메일이면 보안 담당자에게 알리고, 개인 메일이면 피싱으로 신고한 뒤 삭제해요.\n- 이미 비밀번호를 입력했다면 **공식 사이트에서 바로 변경하고 2단계 인증을 켜요.** 같은 비밀번호를 쓰는 다른 사이트도 바꿔야 해요.\n- 카드나 계좌 정보를 입력했거나 송금했다면 즉시 금융회사나 경찰(112)에 연락해 지급정지를 요청해요.\n\n맞춤법이 어색한 것도 단서가 될 수 있지만, 요즘은 AI로 자연스럽게 쓴 피싱 메일도 많아요. **문장이 매끄럽다고 안심하면 안 돼요.**\n\n**한 줄 요약: 보낸 주소를 보고, 급한 요구를 의심하고, 링크와 첨부파일은 열기 전에 확인하세요!**", "s": 9.67, "d": 8.67, "human": "d"}, {"id": "ex7", "title": "서버 점검 안내문 번역하기", "k": "form", "q": "다음 한국어 문장을 자연스러운 영어로 번역해 주세요.\n\n\"오늘 서버 점검으로 접속이 지연될 수 있습니다.\"", "a": "번역은 이렇게 하면 자연스러워용:\n\n**\"You may experience connection delays today due to server maintenance.\"**\n\n공지문처럼 조금 더 격식 있게 쓰고 싶으시면 이 표현도 좋아용:\n\n\"Due to server maintenance, access may be delayed today.\"\n\n여기서 \"점검\"은 inspection보다 **maintenance**가 맞아용. IT 공지에서 \"서버 점검\"은 보통 server maintenance라고 한답니당.", "b": "**정답: \"You may experience connection delays today due to server maintenance.\"**\n\n**왜 이렇게 번역하나요?**\n\n한국어를 단어 순서대로 옮기기보다, 영어 안내문에서 실제로 쓰는 표현으로 바꾸면 자연스러워져용.\n\n| 한국어 | 영어 | 설명 |\n|---|---|---|\n| 서버 점검 | server maintenance | 가게가 잠시 정비하는 것처럼, 서버를 관리하고 손보는 작업이에용. 'server check'는 단순히 확인만 한다는 느낌이라 공지문에는 어색해용. |\n| ~(으)로 | due to | 원인을 나타내는 격식 있는 표현이에용. because of도 맞지만 공지문에는 due to가 더 잘 어울려용. |\n| 접속이 지연 | connection delays | 접속은 되지만 평소보다 오래 걸린다는 뜻이에용. |\n| ~될 수 있습니다 | may | 확정이 아니라 가능성을 말해용. will을 쓰면 '반드시 지연된다'는 뜻이 되어 버려용. |\n\n한국어 문장에는 주어인 '이용자'가 생략되어 있어용. 영어 공지에서는 **You may experience ~** (~을 겪으실 수 있습니다)처럼 you를 주어로 자주 써용.\n\n**상황별 다른 표현**\n\n- **격식 있는 공지:** \"Due to server maintenance, connections may be delayed today.\"\n- **로그인이 늦어질 때:** \"Logging in may take longer than usual today due to server maintenance.\"\n- **사과를 덧붙일 때:** \"You may experience connection delays today due to server maintenance. We apologize for the inconvenience.\"\n\n**주의할 점:** 접속이 느린 정도가 아니라 아예 안 된다면 delay 대신 **unavailable**을 써야 해용.\n예: \"The service will be unavailable today due to server maintenance.\" (오늘 서버 점검으로 서비스를 이용할 수 없습니다.)", "s": 10.0, "d": 9.0, "human": "s"}];
-// 논문 6장: 형식이 정해진 일은 짧게, 배우려는 내용은 자세히. 직접 고른 기록이 MIN개 모이면 내 기록을 우선합니다.
-const RULE={learn:"d",form:"s"},MIN=3,KEY="gana-v1",NAME={s:"짧은 질문",d:"자세한 질문",t:"비슷함"};
-const $=i=>document.getElementById(i),val=n=>document.querySelector(`input[name=${n}]:checked`).value;
+const EX=[{"id": "ex9", "title": "", "k": "learn", "q": "방화벽(firewall)이 무엇인지, IT를 전혀 모르는 사람에게 2문장으로 아주 쉽게 설명해 주세요.", "a": "방화벽은 아파트 입구의 경비원처럼, 인터넷에서 내 컴퓨터로 들어오고 나가는 데이터를 하나하나 확인해 주는 보안 장치예용. 미리 정해 둔 규칙에 따라 허락된 데이터는 통과시키고, 수상하거나 허락되지 않은 데이터는 문 앞에서 막아서 내 컴퓨터를 지켜준답니당.", "b": "**방화벽은 내 컴퓨터(네트워크)와 인터넷 사이를 지키는 '아파트 경비원' 같은 거예용. 드나드는 데이터를 미리 정해 둔 규칙과 비교해서, 허락된 것은 통과시키고 아닌 것은 막아 줘용.**\n\n**왜 필요할까용?**\n인터넷에 연결된 컴퓨터에는 내가 부르지 않은 접속 시도도 들어올 수 있어용. 그래서 문 앞에서 \"어디서 왔는지, 어느 문(포트)으로 가려는지\"를 확인하고 걸러 줄 존재가 필요해용.\n\n**예시**\n회사 웹 서버의 방화벽에 이런 규칙을 정해 둘 수 있어용.\n- 홈페이지를 보러 온 손님(443번 문, HTTPS): 누구나 통과\n- 서버 관리용 문(22번 문, SSH): 관리자 컴퓨터만 통과\n- 그 외 나머지: 모두 차단\n\n**하나만 더 기억해 주세용**\n경비원이 있어도 집 문은 잠가야 하듯이, 방화벽이 모든 위험을 막아 주지는 못해용. 허용된 문으로 들어오는 공격이나 내가 직접 내려받은 악성 파일은 놓칠 수 있어서, 백신과 보안 업데이트도 함께 챙겨야 해용.", "s": 10.0, "d": 8.0, "human": "d"}, {"id": "ex6", "title": "", "k": "form", "q": "다음 문단을 한 문장으로 요약해 주세요.\n\n\"방화벽은 네트워크의 출입문을 지키는 장치다. 미리 정해 둔 규칙에 따라 들어오고 나가는 통신을 허용하거나 차단한다. 덕분에 외부의 허가되지 않은 접근을 막고, 내부 자료가 함부로 빠져나가는 것도 줄일 수 있다.\"", "a": "방화벽은 미리 정해 둔 규칙에 따라 네트워크를 드나드는 통신을 허용하거나 차단해서, 외부의 무단 접근을 막고 내부 자료 유출 위험을 줄여 주는 장치예용.", "b": "**방화벽은 미리 정해 둔 규칙에 따라 네트워크를 드나드는 통신을 허용하거나 차단하여, 외부의 무단 접근을 막고 내부 자료의 유출 위험을 줄여 주는 장치예용.**\n\n**왜 이렇게 요약했나용?**\n\n문단의 세 문장에서 핵심만 하나씩 뽑아 이었어용.\n\n- **무엇인가:** 네트워크의 출입문을 지키는 장치\n- **어떻게 하나:** 정해 둔 규칙에 따라 통신을 허용하거나 차단\n- **왜 필요한가:** 무단 접근을 막고, 자료 유출을 줄임\n\n\"출입문을 지킨다\"는 비유라서, 요약에서는 실제 역할인 \"드나드는 통신을 허용하거나 차단한다\"로 바꿔 담았어용. 또 원문이 자료 유출은 \"막는다\"가 아니라 \"줄일 수 있다\"고 했기 때문에, 요약에서도 \"위험을 줄여 준다\"고 썼어용.\n\n**쉬운 예시**\n\n방화벽은 아파트 경비원과 비슷해용. 경비원이 출입 규칙을 보고 등록된 방문자는 들여보내고 허가되지 않은 사람은 돌려보내듯, 방화벽도 규칙을 보고 통신을 통과시키거나 막아용. 밖으로 나가는 통신도 함께 확인한답니당.\n\n**요약 요령:** \"무엇이 + 어떻게 해서 + 어떤 효과를 내는가\" 순서로 이으면 다른 문단도 한 문장으로 깔끔하게 줄일 수 있어용.", "s": 10.0, "d": 8.0, "human": "s"}, {"id": "ex5", "title": "", "k": "learn", "q": "사과가 3개씩 들어 있는 상자 7개와, 5개씩 들어 있는 상자 4개가 있습니다. 사과는 모두 몇 개인가요?", "a": "사과는 모두 **41개**예용!\n\n- 3개씩 든 상자 7개: 3 × 7 = 21개\n- 5개씩 든 상자 4개: 5 × 4 = 20개\n- 둘을 더하면: 21 + 20 = **41개**", "b": "**정답: 사과는 모두 41개예용.**\n\n**왜 그런지 쉽게 풀어볼게용**\n\n상자 종류마다 들어 있는 사과 수가 다르니까, 종류별로 따로 계산한 다음 합치면 돼용.\n\n1. 3개씩 든 상자 7개: 3 × 7 = **21개**\n2. 5개씩 든 상자 4개: 5 × 4 = **20개**\n3. 둘을 합치기: 21 + 20 = **41개**\n\n곱셈은 \"같은 수를 여러 번 더하는 것\"을 짧게 쓴 거예용. 그래서 3 × 7은 3 + 3 + 3 + 3 + 3 + 3 + 3과 똑같이 21이 돼용.\n\n**예시로 한 번 더 볼게용**\n\n지갑에 5천 원짜리 4장과 1천 원짜리 3장이 있다면, 5,000 × 4 = 20,000원과 1,000 × 3 = 3,000원을 따로 구한 뒤 더해서 23,000원이라고 세지용? 사과 문제도 같은 방법이에용.\n\n**자주 하는 실수**\n\n상자 수를 먼저 더해서 7 + 4 = 11상자로 묶고 3이나 5를 곱하면 틀려용. 상자마다 든 개수가 다르기 때문이에용.\n\n한 줄로 쓰면 (3 × 7) + (5 × 4) = 21 + 20 = **41개**예용.", "s": 10.0, "d": 8.0, "human": "d"}];
+// 논문 6장: 형식이 정해진 일은 짧게, 배우려는 내용은 자세히. 같은 종류를 MIN개 이상 고르면 내 기록을 우선합니다.
+const RULE={learn:"d",form:"s"},MIN=2,KEY="gana-v2",NAME={s:"짧게 물은 답",d:"자세히 물은 답"};
+const $=i=>document.getElementById(i);
 let log=[],cur=null;
-try{const a=JSON.parse(localStorage.getItem(KEY)||"[]");if(Array.isArray(a))log=a.filter(x=>x&&"sdt".includes(x.p)&&x.p.length===1&&RULE[x.k]).slice(-200)}catch(e){log=[]}
+try{const a=JSON.parse(localStorage.getItem(KEY)||"[]");if(Array.isArray(a))log=a.filter(x=>x&&["s","d","t"].includes(x.p)&&RULE[x.k]).slice(-200)}catch(e){log=[]}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(log))}catch(e){}};
 const say=t=>{$("live").textContent="";setTimeout(()=>$("live").textContent=t,50)};
-const fail=(box,el,msg)=>{$(box).textContent=msg;if(el){el.setAttribute("aria-invalid","true");el.focus()}};
+const fail=(box,el,msg)=>{$(box).textContent=msg;el.setAttribute("aria-invalid","true");el.focus()};
 const ok=(box,...els)=>{$(box).textContent="";els.forEach(e=>e.removeAttribute("aria-invalid"))};
+const go=(id,block="start")=>{$(id).focus({preventScroll:true});$(id).scrollIntoView({block})};
 function paint(box,text){ // 붙여 넣은 글은 항상 글자로만 넣습니다(코드로 실행되지 않음)
   box.replaceChildren();box.scrollTop=0;
   for(const raw of text.split(/\r?\n/)){if(!raw.trim())continue;const h=/^#{1,6}\s+/.test(raw),p=document.createElement("p");
@@ -151,49 +147,43 @@ function paint(box,text){ // 붙여 넣은 글은 항상 글자로만 넣습니�
     let line=(/^\s*\|.*\|\s*$/.test(raw)?raw.trim().slice(1,-1).split("|").map(s=>s.trim()).join(" / "):raw).replace(/^#{1,6}\s+/,"").replace(/^(\s*)[-*]\s+/,"$1• ").replace(/^>\s?/,"").replace(/`/g,"");
     line.split(/\*\*(.+?)\*\*/).forEach((s,i)=>{if(!s)return;if(i%2||h){const b=document.createElement("b");b.textContent=s;p.append(b)}else p.append(s)});box.append(p)}
 }
-function advice(k){const a=log.filter(x=>x.k===k),s=a.filter(x=>x.p==="s").length,d=a.filter(x=>x.p==="d").length;
-  const base=k==="learn"?"논문에서는 요약과 번역을 뺀 8개 중 6개에서 자세한 쪽을 골랐고, 2개는 비슷했습니다.":"논문에서는 요약과 번역 2개 모두 짧은 쪽을 골랐습니다.";
-  if(a.length<MIN)return{p:RULE[k],w:base+` 내 기록이 ${MIN-a.length}개 더 모이면 내 선택을 기준으로 바뀝니다.`};
-  if(s===d)return{p:"t",w:`내 선택 ${a.length}개에서 짧은 쪽과 자세한 쪽이 똑같이 나왔습니다.`};
-  return{p:s>d?"s":"d",w:`내 선택 ${a.length}개 중 짧은 쪽 ${s}개, 자세한 쪽 ${d}개입니다.`}}
+const num=(a,p)=>a.filter(x=>x.p===p).length;
+function advice(k){const a=log.filter(x=>x.k===k),s=num(a,"s"),d=num(a,"d");
+  if(a.length>=MIN&&s!==d)return{p:s>d?"s":"d",w:"내가 고른 결과를 따랐습니다."};
+  return{p:RULE[k],w:k==="learn"?"논문에서 배우는 질문은 자세한 쪽을 더 많이 골랐습니다.":"논문에서 요약과 번역은 둘 다 짧은 쪽을 골랐습니다."}}
 const cells=(box,arr)=>box.replaceChildren(...arr.map(p=>{const i=document.createElement("i");i.className="c"+p;return i}));
-function render(){const n=p=>log.filter(x=>x.p===p).length,[s,d,t]=["s","d","t"].map(n);
-  cells($("mg"),[..."s".repeat(s)+"t".repeat(t)+"d".repeat(d)]);$("mg").setAttribute("aria-label",`짧은 질문 ${s}개, 자세한 질문 ${d}개, 비슷함 ${t}개`);
-  $("mc").textContent=log.length?`짧은 ${s}, 자세한 ${d}, 비슷 ${t}`:"아직 고른 답이 없습니다";
-  $("sum").textContent=log.length?`지금까지 ${log.length}번 골랐습니다. 네모 하나가 질문 하나입니다.`:"2번에서 답을 하나 고르면 여기에 네모가 하나씩 쌓입니다.";
-  for(const[k,a]of[["learn","t1"],["form","t2"]]){const r=advice(k);$(a).textContent=r.p==="t"?"둘 다 괜찮습니다":`${NAME[r.p]}부터 해 보세요`;$(a+"w").textContent=r.w}
+const left=()=>EX.filter(x=>!log.some(l=>l.id===x.id));
+function render(){const s=num(log,"s"),d=num(log,"d"),t=num(log,"t"),n=left().length;
+  cells($("mg"),[..."s".repeat(s)+"t".repeat(t)+"d".repeat(d)]);$("mg").setAttribute("aria-label",`짧게 ${s}개, 자세히 ${d}개, 비슷함 ${t}개`);
+  if(n&&log.length<EX.length){$("t1").textContent=log.length?`${n}개만 더 고르면 결과가 나옵니다.`:"아직 결과가 없습니다.";$("t1w").textContent="위에서 편한 쪽을 골라 주세요."}
+  else{$("t1").textContent=s===d?"짧은 답과 자세한 답이 모두 편한 편입니다.":s>d?"나는 짧은 답이 편한 편입니다.":"나는 자세한 답이 편한 편입니다.";
+    $("t1w").textContent=`${log.length}번 중 짧은 답 ${s}번, 자세한 답 ${d}번, 비슷함 ${t}번을 골랐습니다.`}
   $("clear").hidden=!log.length}
+function show(c){c.o=Math.random()<.5?["s","d"]:["d","s"];cur=c;$("cnt").textContent=c.x?`질문 ${EX.indexOf(c.x)+1} / ${EX.length}`:"내가 물어본 질문";$("dq").textContent=c.q;
+  paint($("ta"),c[c.o[0]]);paint($("tb"),c[c.o[1]]);$("rev").hidden=true;$("duel").hidden=false}
+const ex=x=>show({k:x.k,id:x.id,q:x.q,s:x.a,d:x.b,x});
+document.querySelectorAll("[data-p]").forEach(b=>b.addEventListener("click",()=>{if(!cur)return;const c=cur,p=b.dataset.p==="t"?"t":c.o[+b.dataset.p];cur=null;
+  if(c.id)log=log.filter(x=>x.id!==c.id);log.push({p,k:c.k,...(c.id?{id:c.id}:{})});save();render();
+  $("r1").textContent=p==="t"?`비슷하다고 골랐습니다. 가는 ${NAME[c.o[0]]}, 나는 ${NAME[c.o[1]]}입니다.`:`${NAME[p]}을 골랐습니다.`;
+  $("r3").textContent=c.x?`AI는 짧게 물은 답에 ${c.x.s}점, 자세히 물은 답에 ${c.x.d}점을 줬습니다. 논문을 쓴 비전공자는 ${NAME[c.x.human]}을 골랐습니다.`:"내가 받은 답이라 AI 점수는 없습니다. 고른 결과는 아래에 더했습니다.";
+  $("next").textContent=left().length?"다음 질문":"내 결과 보기";$("duel").hidden=true;$("rev").hidden=false;go("rev","center")}));
+$("next").addEventListener("click",()=>{const n=left();if(n.length){ex(n[0]);go("duel")}else $("mine").scrollIntoView()});
+$("try").addEventListener("click",e=>{e.preventDefault();if(!cur&&!left().length){$("mine").scrollIntoView();return}$("pick").scrollIntoView()});
+$("clear").addEventListener("click",()=>{log=[];save();render();ex(EX[0]);$("pick").scrollIntoView();say("처음부터 다시 시작합니다")});
 $("f1").addEventListener("submit",e=>{e.preventDefault();const q=$("q").value.trim();
   if(!q){$("o1").hidden=true;return fail("e1",$("q"),"궁금한 것을 한 줄이라도 적어 주세요. 예: 방화벽이 뭐예요?")}
-  ok("e1",$("q"));$("ps").textContent=q;$("pd").textContent=DETAIL+q;const k=val("kind"),r=advice(k);
-  $("fs").hidden=r.p!=="s";$("fd").hidden=r.p!=="d";$("why").textContent=r.w;
-  document.querySelector(`input[name=kind2][value=${k}]`).checked=true;$("o1").hidden=false;$("o1").focus({preventScroll:true});$("o1").scrollIntoView({block:"nearest"});say("두 가지 질문을 만들었습니다")});
+  ok("e1",$("q"));$("ps").textContent=q;$("pd").textContent=DETAIL+q;const r=advice(document.querySelector("input[name=kind]:checked").value);
+  $("fs").hidden=r.p!=="s";$("fd").hidden=r.p!=="d";$("bs").style.order=r.p==="s"?0:1;$("bd").style.order=r.p==="d"?0:1;$("why").textContent=r.w;$("o1").hidden=false;go("o1","nearest");say("질문을 만들었습니다")});
 document.querySelectorAll("[data-copy]").forEach(b=>b.addEventListener("click",async()=>{const el=$(b.dataset.copy),old=b.dataset.l||(b.dataset.l=b.textContent);let done=false;
   try{await navigator.clipboard.writeText(el.textContent);done=true}catch(e){const r=document.createRange();r.selectNodeContents(el);const s=getSelection();s.removeAllRanges();s.addRange(r);try{done=document.execCommand("copy")}catch(_){}}
   b.textContent=done?"복사했습니다":"글을 선택했습니다. 복사 키를 눌러 주세요";say(b.textContent);setTimeout(()=>b.textContent=old,2500)}));
-EX.forEach((x,i)=>$("exq").add(new Option(x.title,i)));
-const src=()=>{const m=val("src")==="my";$("my").hidden=!m;$("ex").hidden=m;ok("e2",$("as"),$("ad"));$("duel").hidden=$("rev").hidden=true;cur=null};
-document.querySelectorAll("input[name=src]").forEach(r=>r.addEventListener("change",src));
-function start(){let c;
-  if(val("src")==="ex"){const x=EX[$("exq").value]||EX[0];c={k:x.k,id:x.id,q:x.q,s:x.a,d:x.b,x}}
-  else{const s=$("as").value.trim(),d=$("ad").value.trim();ok("e2",$("as"),$("ad"));$("duel").hidden=$("rev").hidden=true;
-    if(!s)return fail("e2",$("as"),"짧은 질문으로 받은 답이 비어 있습니다. AI의 답을 붙여 넣어 주세요.");
-    if(!d)return fail("e2",$("ad"),"자세한 질문으로 받은 답이 비어 있습니다. AI의 답을 붙여 넣어 주세요.");
-    if(s===d)return fail("e2",$("ad"),"두 답이 똑같습니다. 서로 다른 질문으로 받은 답을 하나씩 넣어 주세요.");
-    c={k:val("kind2"),q:$("q").value.trim()||"내가 AI에게 물어본 질문",s,d}}
-  ok("e2",$("as"),$("ad"));c.o=Math.random()<.5?["s","d"]:["d","s"];cur=c;$("dq").textContent=c.q;paint($("ta"),c[c.o[0]]);paint($("tb"),c[c.o[1]]);
-  $("rev").hidden=true;$("duel").hidden=false;$("duel").focus({preventScroll:true});$("duel").scrollIntoView({block:"start"});say("두 답을 섞어서 보여 줍니다")}
-$("f2").addEventListener("submit",e=>{e.preventDefault();start()});
-$("try").addEventListener("click",e=>{e.preventDefault();document.querySelector("input[name=src][value=ex]").checked=true;src();start()});
-document.querySelectorAll("[data-p]").forEach(b=>b.addEventListener("click",()=>{if(!cur)return;const c=cur,p=b.dataset.p==="t"?"t":c.o[+b.dataset.p];cur=null;
-  if(c.id)log=log.filter(x=>x.id!==c.id);log.push({p,k:c.k,...(c.id?{id:c.id}:{})});save();render();
-  $("r1").textContent=p==="t"?"두 답이 비슷하게 읽혔군요.":`${NAME[p]}으로 받은 답을 골랐습니다.`;
-  $("r2").textContent=`가는 ${NAME[c.o[0]]}, 나는 ${NAME[c.o[1]]}의 답이었습니다. 글자 수는 가 ${c[c.o[0]].length.toLocaleString("ko")}자, 나 ${c[c.o[1]].length.toLocaleString("ko")}자입니다.`;
-  $("r3").textContent=c.x?`논문에서 AI 심사 점수는 짧은 쪽 ${c.x.s.toFixed(2)}점, 자세한 쪽 ${c.x.d.toFixed(2)}점이었고, 비전공자인 글쓴이는 ${NAME[c.x.human]} 쪽을 골랐습니다.`:"내가 직접 받은 답이라 AI 점수는 없습니다. 내 선택이 그대로 기준이 됩니다.";
-  $("duel").hidden=true;$("rev").hidden=false;$("rev").focus({preventScroll:true});$("rev").scrollIntoView({block:"center"})}));
-$("next").addEventListener("click",()=>{if(val("src")==="ex"){$("exq").value=(+$("exq").value+1)%EX.length;start()}else{$("as").value=$("ad").value="";$("rev").hidden=true;$("as").focus()}});
-$("clear").addEventListener("click",()=>{log=[];save();render();say("기록을 지웠습니다")});
+$("f2").addEventListener("submit",e=>{e.preventDefault();const s=$("as").value.trim(),d=$("ad").value.trim();ok("e2",$("as"),$("ad"));
+  if(!s)return fail("e2",$("as"),"짧은 질문으로 받은 답이 비어 있습니다. AI의 답을 붙여 넣어 주세요.");
+  if(!d)return fail("e2",$("ad"),"자세한 질문으로 받은 답이 비어 있습니다. AI의 답을 붙여 넣어 주세요.");
+  if(s===d)return fail("e2",$("ad"),"두 답이 똑같습니다. 서로 다른 질문으로 받은 답을 넣어 주세요.");
+  show({k:document.querySelector("input[name=kind]:checked").value,q:$("q").value.trim()||"내가 AI에게 물어본 질문",s,d});go("duel")});
 cells($("pg"),[..."ssttdddddd"]);cells($("ag"),[..."ssssssssss"]);render();
+if(left().length)ex(left()[0]);else{$("duel").hidden=true;$("rev").hidden=false;$("r1").textContent="세 질문을 모두 골랐습니다.";$("next").textContent="내 결과 보기"}
 </script>
 </body>
 </html>
